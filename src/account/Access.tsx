@@ -131,7 +131,7 @@ export function Access({ page }: { page: string }) {
   return (
     <div className="access">
       <div className="access-scene dark">
-        <Photo id={create ? 'cabin' : 'welcome'} eager />
+        <Photo id={create ? 'stitch' : forgot?'cabin':'headlamp'} eager />
         <div>
           <p className="kicker">Highline Luxury Car Service</p>
           <p>

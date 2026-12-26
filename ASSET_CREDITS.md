@@ -11,14 +11,18 @@ The numbered Highline and emblem WebP files are smaller lossless encodings deriv
 
 ## Illustrative imagery
 
-Original synthetic imagery generated for this project with OpenAI Image Generation. Two coordinated contact sheets and three individual cabin images were prepared as local WebP assets at widths of 396 and 756 pixels. Each name below maps to `public/images/<name>-<width>.webp`.
+The 21 editorial images were created for this project with OpenAI Image Generation. Each scene has local 396 and 756 pixel WebP files under `public/images/<name>-<width>.webp`. The fleet, interiors, service and travel details also have a 1260 pixel version. The waterfront, skyline and road scenes use 1536 pixels for their largest version.
 
 | Names | Depiction |
 | --- | --- |
 | sedan, suv, van | Illustrative S-Class, Escalade and Sprinter vehicle classes at a hotel |
 | sedan-inside, suv-inside, van-inside | Cabin illustrations for individual vehicle galleries |
 | welcome, cabin | Chauffeur at a passenger door and rear cabin detail |
-| airport, wedding, cruise | Terminal pickup, floral door detail and waterfront departure |
+| airport, wedding, cruise | Airport curb, floral door detail and cruise terminal pickup |
+| office, hourly, group | Business district pickup, evening SUV and open passenger van |
+| hotel, luggage | Hotel entrance and luggage compartment |
+| sound, harbor, drive | Waterfront sedan, ferry and skyline, coastal road |
+| headlamp, stitch | Headlight and cabin trim details for account pages |
 
 These are illustrative renders. Vehicle trim, interiors, landmarks and layouts may differ from real locations or vehicles. No third-party stock or competitor photos are bundled. No external stock license or stock attribution applies. Manufacturer names and marks belong to their owners. Replace with operator-approved photos and confirm usage rights before commercial publication.
 

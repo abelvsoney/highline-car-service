@@ -83,6 +83,7 @@ export function FareLines({
 export function Summary({ trip }: { trip: Trip }) {
   const [open, toggle] = useState(false)
   const vehicle = fleet.find((v) => v.id === trip.vehicle)
+  const scene = vehicle?.id ?? services.find((s) => s.slug === trip.service)?.photo ?? 'cabin'
   const fit = vehicle ?? fleet.find((v) => !capacityIssue(v, trip))
   const estimate = fit && fare(trip, fit.id)
   const startingPrice = !vehicle && !!estimate
@@ -129,6 +130,9 @@ export function Summary({ trip }: { trip: Trip }) {
         </button>
       </div>
       <div id="journey-summary" className={'breakdown' + (open ? ' open' : '')}>
+        <div className="summary-scene" data-scene={scene}>
+          <Photo key={scene} id={scene} sizes="(max-width: 900px) 90vw, 420px" decorative />
+        </div>
         <div className="summary-heading">
           <div>
             <h2>Your journey</h2>
@@ -184,7 +188,6 @@ export function Summary({ trip }: { trip: Trip }) {
         </div>
         {vehicle && (
           <div key={vehicle.id} className="summary-vehicle">
-            <Photo id={vehicle.id} small eager />
             <div>
               <strong>{vehicle.name}</strong>
               <p>{vehicle.model}</p>

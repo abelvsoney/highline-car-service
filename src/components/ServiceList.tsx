@@ -26,6 +26,11 @@ export function ServiceList({ home = false }: { home?: boolean }) {
         <div className="rows">
           {rest.map((service) => (
             <Link key={service.slug} to={'/services/' + service.slug}>
+              <Photo
+                id={service.photo}
+                sizes={home ? '110px' : '(max-width: 480px) 92vw, 110px'}
+                decorative
+              />
               <div>
                 <Heading>{service.title}</Heading>
                 {!home && <p>{service.intro}</p>}

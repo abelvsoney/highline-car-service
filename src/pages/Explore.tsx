@@ -124,7 +124,7 @@ export function About() {
       </div>
       <section className="warm section">
         <div className="wrap split story">
-          <Photo id="welcome" />
+          <Photo id="luggage" />
           <div>
             <p className="kicker">Our approach</p>
             <h2>A little forethought</h2>

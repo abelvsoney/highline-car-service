@@ -742,6 +742,22 @@ test('Mobile Tab and Shift+Tab keep the luggage control above Continue', async (
   }
 })
 
+test('Footer keeps both actions outside the logo clear space', async () => {
+  await open('/')
+  await page.evaluate(() => globalThis.document.fonts.ready)
+  for (const width of [320, 390, 440, 450, 580, 600, 620, 650, 651, 768, 980, 981, 1366]) {
+    await page.setViewportSize({ width, height: 820 })
+    const logo = await page.locator('.footer-brand img').boundingBox()
+    assert.ok(logo.width >= 240)
+    for (const selector of ['.text-link', '.call-highline']) {
+      const action = await page.locator('.footer-brand ' + selector).boundingBox()
+      const gap = Math.max(action.x - logo.x - logo.width, action.y - logo.y - logo.height)
+      assert.ok(gap >= logo.height / 4, selector + ' at ' + width + 'px')
+      assert.ok(action.x + action.width <= width)
+    }
+  }
+})
+
 test('Compact branding and fleet action placement survive viewport changes', async () => {
   await open('/fleet')
   await page.evaluate(() => globalThis.document.fonts.ready)
@@ -902,3 +918,42 @@ test('Saved places and preferences feed checkout and the receipt appears under M
   await page.waitForSelector('.ride-list')
   assert.ok((await page.innerText('.ride-list')).includes(reference))
 })
+
+for (const width of [390, 1366]) {
+  test(`Airport and address menus stay aligned and keyboard accessible at ${width}px`, async () => {
+    await open('/services/airport-transfers', width)
+    await click('.detail .btn')
+    await page.waitForSelector('#direction')
+    const menu = page.locator('.field-menu')
+    async function checkAlignment(id) {
+      await menu.waitFor()
+      const field = await page.locator('#' + id).boundingBox()
+      const panel = await menu.boundingBox()
+      assert.ok(Math.abs(field.x - panel.x) < 1 && Math.abs(field.width - panel.width) < 1)
+      assert.equal(await page.locator('dialog:modal').count(), 0)
+    }
+    await click('#pickup')
+    await checkAlignment('pickup')
+    await page.keyboard.press('Escape')
+    assert.equal(await page.locator('#pickup:focus').count(), 1)
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Enter')
+    assert.equal(await value('pickup'), 'Paine Field Airport')
+    await page.setViewportSize({ width, height: 620 })
+    await page.locator('#destination').evaluate((input) => {
+      globalThis.scrollBy(0, input.getBoundingClientRect().top - 465)
+    })
+    await click('#destination')
+    await checkAlignment('destination')
+    const label = await page.locator('label[for="destination"]').boundingBox()
+    const panel = await menu.boundingBox()
+    assert.ok(panel.y + panel.height <= label.y)
+    await fill('destination', 'Belle')
+    assert.equal(await page.locator('.field-menu.above').count(), 1)
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Enter')
+    assert.equal(await value('destination'), 'Bellevue')
+    assert.equal(await menu.count(), 0)
+  })
+}

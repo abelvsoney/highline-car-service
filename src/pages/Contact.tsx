@@ -4,7 +4,7 @@ import { useBooking } from '../booking/Booking'
 import { luggageText, modeName } from '../booking/model'
 import { Link, useLocation } from 'react-router-dom'
 import { Field, useErrors } from '../components/Fields'
-import { CallHighline, usePage } from '../components/Shared'
+import { CallHighline, Photo, usePage } from '../components/Shared'
 import { contactErrors } from '../booking/validation'
 import { inquiries } from '../data/content'
 
@@ -79,6 +79,7 @@ export function Contact() {
         <Link className="text-link" to="/reservation">
           Plan a ride <ArrowRight />
         </Link>
+        <Photo id="hotel" />
       </div>
       {stage === 'review' ? (
         <div className="warm result inquiry" tabIndex={-1} id="result">

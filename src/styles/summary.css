@@ -14,7 +14,8 @@
   font-variant-numeric: tabular-nums;
 }
 .breakdown {
-  padding: 20px var(--inset);
+  --top-pad: 20px;
+  padding: var(--top-pad) var(--inset) 20px;
   font-size: 0.9rem;
   line-height: 1.5;
   border-top: 2px solid var(--deep);
@@ -104,10 +105,29 @@
   justify-content: flex-start;
   gap: 16px;
 }
-.summary-vehicle .photo {
-  width: 27%;
-  max-width: 98px;
-  aspect-ratio: 1.75;
+.summary-scene {
+  margin: calc(-1 * var(--top-pad)) calc(-1 * var(--inset)) var(--section-space);
+  aspect-ratio: 2.35;
+  max-height: 244px;
+  background: var(--navy);
+  overflow: hidden;
+}
+.summary-scene .photo {
+  height: 100%;
+  border-radius: 0;
+  object-position: 50% 54%;
+}
+.summary-scene:is([data-scene='airport'], [data-scene='office']) .photo {
+  object-position: 50% 68%;
+}
+.summary-scene:is([data-scene='van'], [data-scene='suv']) {
+  aspect-ratio: 2;
+}
+.summary-vehicle > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
 }
 .summary-vehicle p {
   margin-top: 2px;
@@ -156,6 +176,7 @@
     --section-space: 13px;
   }
   .breakdown {
+    --top-pad: 16px;
     padding-block: 16px;
   }
   .breakdown dl {

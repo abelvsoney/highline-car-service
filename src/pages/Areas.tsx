@@ -6,7 +6,7 @@ import { initialTrip } from '../booking/model'
 import { fare, money } from '../booking/pricing'
 import { locations, routeEstimate } from '../data/locations'
 import { airport } from '../data/content'
-import { Closing, usePage } from '../components/Shared'
+import { Closing, Photo, usePage } from '../components/Shared'
 
 const points = [
   { id: 'downtown', name: 'Downtown Seattle', x: 43, y: 38 },
@@ -152,26 +152,29 @@ export function RouteExplorer({ page = false }: { page?: boolean }) {
       </div>
       {page && (
         <div className="route-list">
-          <h2>Popular routes</h2>
-          {points.map((p) => (
-            <button
-              key={p.id}
-              aria-pressed={p === point}
-              onClick={() => {
-                choose(p)
-                document.getElementById('map-' + p.id)?.focus({ preventScroll: true })
-                document.querySelector('.route-map')?.scrollIntoView({ block: 'start' })
-              }}
-            >
-              <span>
-                {back ? p.name : 'SeaTac'} <ArrowRight /> {back ? 'SeaTac' : p.name}
-              </span>
-              <span>
-                {routeEstimate(sea, locations.find((l) => l.id === p.id)!.name).minutes} min{' '}
-                <ArrowRight />
-              </span>
-            </button>
-          ))}
+          <Photo id="harbor" />
+          <div>
+            <h2>Popular routes</h2>
+            {points.map((p) => (
+              <button
+                key={p.id}
+                aria-pressed={p === point}
+                onClick={() => {
+                  choose(p)
+                  document.getElementById('map-' + p.id)?.focus({ preventScroll: true })
+                  document.querySelector('.route-map')?.scrollIntoView({ block: 'start' })
+                }}
+              >
+                <span>
+                  {back ? p.name : 'SeaTac'} <ArrowRight /> {back ? 'SeaTac' : p.name}
+                </span>
+                <span>
+                  {routeEstimate(sea, locations.find((l) => l.id === p.id)!.name).minutes} min{' '}
+                  <ArrowRight />
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </section>

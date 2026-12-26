@@ -9,6 +9,7 @@ import {
   Clock3,
   X,
 } from 'lucide-react'
+import { FieldMenu } from './FieldMenu'
 import { addDays, clockValue, displayDay, displayTime, moveMonth, two } from '../booking/dates'
 import { today, pickupErrors, suggestedTime } from '../booking/validation'
 
@@ -57,7 +58,7 @@ function Panel({ label, close, children, kind }: PanelProps) {
       <div className="picker-heading">
         <div>
           <h2>{label}</h2>
-          {kind !== 'choices' && <span>Pacific Time</span>}
+          <span>Pacific Time</span>
         </div>
         <button type="button" aria-label="Close" onClick={close}>
           <X />
@@ -71,6 +72,7 @@ function Panel({ label, close, children, kind }: PanelProps) {
 export function Picker(props: PickerProps) {
   const { name, label, value, placeholder, type, options, set, error } = props
   const [open, show] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
   const isDate = type === 'date'
   const Icon = isDate ? CalendarDays : Clock3
   const formatted = options
@@ -78,6 +80,7 @@ export function Picker(props: PickerProps) {
     : value && (isDate ? displayDay(value) : displayTime(value))
   const text = formatted || placeholder || (isDate ? 'Select date' : 'Select time')
   function choose(v: string) {
+    if (options) trigger.current?.focus({ preventScroll: true })
     show(false)
     if (value !== v) set(v)
   }
@@ -85,6 +88,7 @@ export function Picker(props: PickerProps) {
     <>
       <button
         type="button"
+        ref={trigger}
         id={name}
         name={name}
         value={value}
@@ -94,7 +98,7 @@ export function Picker(props: PickerProps) {
         aria-invalid={!!error}
         aria-describedby={error ? name + '-error' : undefined}
         aria-label={label + ', ' + text}
-        onClick={() => show(true)}
+        onClick={() => show(!open)}
         onKeyDown={(e) => {
           if (e.key === 'ArrowDown') {
             e.preventDefault()
@@ -106,15 +110,14 @@ export function Picker(props: PickerProps) {
         <span className={!formatted ? 'empty-value' : ''}>{text}</span>
         <ChevronDown />
       </button>
-      {open && (
-        <Panel
-          label={label}
-          close={() => show(false)}
-          kind={options ? 'choices' : isDate ? 'calendar' : 'clock'}
-        >
-          {options ? (
-            <Choices options={options} value={value} choose={choose} />
-          ) : isDate ? (
+      {open && options && (
+        <FieldMenu label={label} onDismiss={() => show(false)}>
+          <Choices options={options} value={value} choose={choose} />
+        </FieldMenu>
+      )}
+      {open && !options && (
+        <Panel label={label} close={() => show(false)} kind={isDate ? 'calendar' : 'clock'}>
+          {isDate ? (
             <Calendar value={value} choose={choose} min={props.min || today()} />
           ) : (
             <Clock value={value} choose={choose} date={props.date} after={props.after} />
@@ -131,6 +134,7 @@ function Choices({ value, options, choose }: Selection & { options: Option[] }) 
     0,
     options.findIndex((o) => o.value === value),
   )
+  const [active, setActive] = useState(start)
   const search = useRef({ at: 0, text: '' })
   function keys(e: KeyboardEvent<HTMLButtonElement>, i: number) {
     const last = options.length - 1
@@ -157,12 +161,14 @@ function Choices({ value, options, choose }: Selection & { options: Option[] }) 
         <button
           key={option.value}
           type="button"
+          tabIndex={i === active ? 0 : -1}
+          onFocus={() => setActive(i)}
           aria-pressed={value === option.value}
           data-start={i === start || undefined}
           onKeyDown={(e) => keys(e, i)}
           onClick={() => choose(option.value)}
         >
-          {option.label}
+          <span>{option.label}</span>
           {value === option.value && <Check />}
         </button>
       ))}

@@ -76,9 +76,7 @@
   margin-top: 24px;
 }
 .detail .photo {
-  height: 100%;
-  max-height: 520px;
-  min-height: 320px;
+  aspect-ratio: 1.4;
 }
 .suggestions {
   padding-block: 60px;
@@ -104,7 +102,6 @@
   display: none;
 }
 .feature > div,
-.rows a,
 .fleet-head,
 .closing {
   display: flex;
@@ -135,8 +132,19 @@
   border-top: 1px solid var(--line);
 }
 .rows a {
-  padding: 18px 0;
+  display: grid;
+  align-items: center;
+  grid-template-columns: clamp(84px, 7vw, 110px) 1fr auto;
+  gap: clamp(12px, 1.5vw, 22px);
+  padding-block: 13px;
   border-bottom: 1px solid var(--line);
+}
+.rows .photo {
+  width: 100%;
+  aspect-ratio: 1.5;
+}
+.service-list .feature > .photo {
+  aspect-ratio: 1.32;
 }
 .fleet-head {
   align-items: end;
@@ -182,7 +190,7 @@
   padding: clamp(24px, 3vw, 52px);
 }
 .fleet-panel .photo {
-  height: 100%;
+  aspect-ratio: 1.4;
 }
 .fleet-panel :is(h2, h3) {
   font-size: clamp(1.7rem, 2.6vw, 2.25rem);
@@ -289,11 +297,6 @@ details p {
   }
   .fleet-panel {
     grid-template-columns: 50% 50%;
-  }
-  .fleet-panel .photo,
-  .detail .photo {
-    height: auto;
-    min-height: 0;
   }
   .fleet-head {
     align-items: start;
@@ -458,5 +461,95 @@ details p {
   .tabs button[aria-selected='false']:hover {
     border-color: var(--line);
     color: var(--muted);
+  }
+}
+
+.panorama {
+  overflow: hidden;
+  background: var(--navy);
+}
+.panorama .photo {
+  width: 100%;
+  border-radius: 0;
+  aspect-ratio: 3.1;
+  object-position: center 57%;
+}
+.fare-road .photo {
+  aspect-ratio: 4.8;
+  object-position: 50% 57%;
+}
+.contact .photo {
+  margin-top: 30px;
+  max-height: 350px;
+  object-position: center 63%;
+}
+.route-list {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+}
+.route-list > .photo {
+  height: 100%;
+  min-height: 0;
+  max-height: 480px;
+  object-position: 32% 50%;
+}
+@media (max-width: 1000px) {
+  .route-list {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .route-list > .photo {
+    height: auto;
+    aspect-ratio: 2.4;
+  }
+}
+@media (max-width: 760px) {
+  .panorama .photo {
+    aspect-ratio: 1.65;
+    object-position: 94% center;
+  }
+  .fare-road .photo {
+    aspect-ratio: 2.25;
+    object-position: center;
+  }
+  .service-list .feature > .photo {
+    aspect-ratio: 1.56;
+  }
+  .contact .photo {
+    aspect-ratio: 2.3;
+    margin-top: 22px;
+  }
+  .route-list > .photo {
+    aspect-ratio: 1.75;
+  }
+  .rows a {
+    grid-template-columns: clamp(68px, 19vw, 104px) 1fr auto;
+    gap: 12px;
+  }
+  .rows .photo {
+    aspect-ratio: 1.15;
+  }
+  .rows svg {
+    width: 18px;
+  }
+}
+@media (max-width: 480px) {
+  .service-list .rows h2,
+  .service-list .rows h3 {
+    font-size: 1.18rem;
+  }
+  .rows p {
+    font-size: 0.87rem;
+  }
+  .rows a:has(p) {
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+  }
+  .rows a:has(p) .photo {
+    aspect-ratio: 1.85;
+    grid-column: 1/-1;
+    object-position: center 58%;
   }
 }

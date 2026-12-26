@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ArrowRight, ArrowLeftRight } from 'lucide-react'
 import { Field } from '../components/Fields'
-import { usePage, FAQ } from '../components/Shared'
+import { usePage, FAQ, Photo } from '../components/Shared'
 import { LocationInput } from '../booking/LocationInput'
 import { useBooking } from '../booking/Booking'
 import {
@@ -31,6 +31,9 @@ export function Rates() {
         <h1>Estimate your fare</h1>
         <Quote key={key} />
       </section>
+      <div className="panorama fare-road">
+        <Photo id="drive" />
+      </div>
       <section className="warm">
         <div className="wrap section tariff">
           <h2>Rates by vehicle</h2>

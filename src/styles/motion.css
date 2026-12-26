@@ -129,6 +129,30 @@
     }
   }
 
+  .summary-scene .photo {
+    animation: reveal-photo 0.38s var(--settle);
+  }
+  .rows .photo {
+    transition: transform 0.38s var(--settle);
+  }
+  .rows a:hover .photo {
+    transform: scale(1.04);
+  }
+  @supports (animation-timeline: view()) {
+    .panorama .photo {
+      animation: passing linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    @keyframes passing {
+      from {
+        transform: scale(1.075);
+      }
+      to {
+        transform: scale(1);
+      }
+    }
+  }
   /* Reveal the selected class and its details together. */
   .fleet-panel > .photo,
   .gallery > .photo,

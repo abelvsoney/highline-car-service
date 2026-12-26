@@ -202,7 +202,16 @@ export function ComparisonPage() {
                     aria-label={'View ' + v.name + ' gallery'}
                     state={{ inside }}
                   >
-                    <Photo key={String(inside)} id={inside ? `${v.id}-inside` : v.id} eager />
+                    <Photo
+                      key={String(inside)}
+                      id={inside ? `${v.id}-inside` : v.id}
+                      sizes={
+                        hidden
+                          ? '(max-width: 1000px) 45vw, 480px'
+                          : '(max-width: 1000px) 30vw, 320px'
+                      }
+                      eager
+                    />
                   </Link>
                 </td>
               ))}

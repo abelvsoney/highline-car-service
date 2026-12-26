@@ -53,21 +53,40 @@ export function Photo({
   id,
   eager = false,
   small = false,
+  sizes,
+  decorative = false,
 }: {
   id: PhotoId
   eager?: boolean
   small?: boolean
+  sizes?: string
+  decorative?: boolean
 }) {
   const base = baseUrl + 'images/' + id
+  const panorama = id === 'sound' || id === 'drive'
+  const widths =
+    panorama || id === 'harbor'
+      ? [396, 756, 1536]
+      : id === 'stitch' || id === 'headlamp'
+        ? [396, 756]
+        : [396, 756, 1260]
+  const height = id === 'headlamp' ? 945 : id === 'sound' ? 315 : 504
   return (
     <img
       className="photo"
       src={base + '-756.webp'}
-      srcSet={base + '-396.webp 396w, ' + base + '-756.webp 756w'}
-      sizes={small ? '140px' : '(max-width: 760px) 92vw, (max-width: 1440px) 52vw, 740px'}
+      srcSet={widths.map((width) => `${base}-${width}.webp ${width}w`).join(', ')}
+      sizes={
+        sizes ??
+        (panorama
+          ? '100vw'
+          : small
+            ? '140px'
+            : '(max-width: 760px) 92vw, (max-width: 1440px) 48vw, 680px')
+      }
       width="756"
-      height="504"
-      alt={images[id]}
+      height={height}
+      alt={decorative ? '' : images[id]}
       loading={eager ? 'eager' : 'lazy'}
     />
   )

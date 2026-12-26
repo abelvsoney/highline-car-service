@@ -1,6 +1,7 @@
 ﻿import { useRef, useState } from 'react'
 import { Building2, Hotel, Landmark, MapPin, Navigation, Plane, Ship, X } from 'lucide-react'
 import { useAccount } from '../account/Account'
+import { FieldMenu } from '../components/FieldMenu'
 import { suggestions } from '../data/locations'
 import type { Errors } from './validation'
 
@@ -90,7 +91,7 @@ export function LocationInput({ name, value, set, errors, clearError, commit }: 
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={open}
-          aria-controls={list}
+          aria-controls={open ? list : undefined}
           aria-activedescendant={open && results[active] ? list + active : undefined}
           aria-invalid={!!error}
           aria-describedby={error ? name + '-error' : undefined}
@@ -120,10 +121,10 @@ export function LocationInput({ name, value, set, errors, clearError, commit }: 
             <X />
           </button>
         )}
-        <div className="place-list" hidden={!open} onMouseDown={(e) => e.preventDefault()}>
-          <ul id={list} role="listbox" tabIndex={-1} aria-label={label + ' suggestions'}>
-            {open &&
-              results.map((place, index) => {
+        {open && (
+          <FieldMenu label={label}>
+            <ul id={list} role="listbox" tabIndex={-1} aria-label={label + ' suggestions'}>
+              {results.map((place, index) => {
                 const Symbol = icons[place.category]
                 return (
                   <li
@@ -142,13 +143,14 @@ export function LocationInput({ name, value, set, errors, clearError, commit }: 
                   </li>
                 )
               })}
-          </ul>
-          {!results.length && (
-            <p className="small" role="status">
-              No matches. You can use the address as entered.
-            </p>
-          )}
-        </div>
+            </ul>
+            {!results.length && (
+              <p className="small" role="status">
+                No matches. You can use the address as entered.
+              </p>
+            )}
+          </FieldMenu>
+        )}
       </div>
       {error && (
         <div className="error" role="alert" id={name + '-error'}>

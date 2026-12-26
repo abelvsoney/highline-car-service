@@ -33,10 +33,20 @@ export type Vehicle = (typeof fleet)[number]
 export type VehicleId = Vehicle['id']
 
 export const images = {
+  sound: 'Black sedan overlooking the Seattle skyline at dusk',
+  harbor: 'A ferry crossing Elliott Bay in front of the Seattle waterfront',
+  drive: 'A sedan on a winding road along Puget Sound',
+  hotel: 'An executive sedan waiting under a lit hotel canopy',
+  office: 'Black sedan beside a glass office building in the morning light',
+  hourly: 'Luxury SUV passing a concert hall at dusk',
+  group: 'An executive van with its sliding door open outside a hotel',
+  headlamp: 'A sedan headlight reflecting the warm hotel lights',
+  stitch: 'A brushed metal speaker set into quilted leather and walnut trim',
+  luggage: 'A leather bag and a suitcase in the rear of an SUV',
   'sedan-inside': 'Black leather rear seats with a folding armrest in the executive sedan',
   'suv-inside': 'Second-row captain seats with a third row behind in the luxury SUV',
-  'van-inside': 'Wide aisle between rows of passenger seats in the executive van',
-  airport: 'Black sedan at the airport as a plane climbs above the terminal',
+  'van-inside': 'Aisle between rows of passenger seats in the executive van',
+  airport: 'Black sedan waiting at the airport terminal curb',
   cabin: 'Sunlight on the leather rear seats of a private car',
   welcome: 'A chauffeur opening the rear passenger door',
   wedding: 'Ivory flowers tied to a wedding car with satin ribbon',
@@ -104,7 +114,7 @@ export const services: Service[] = [
   {
     slug: 'corporate-travel',
     title: 'Corporate travel',
-    photo: 'cabin',
+    photo: 'office',
     intro: 'A quiet cabin between meetings, with room to prepare.',
     detail:
       'Set the first address and the time you need to leave. For a full agenda, choose hourly travel and include each building entrance in your notes.',
@@ -115,7 +125,7 @@ export const services: Service[] = [
   {
     slug: 'hourly-chauffeur',
     title: 'Hourly chauffeur',
-    photo: 'welcome',
+    photo: 'hourly',
     intro: 'Set aside time for a day with more than one stop.',
     detail:
       'Choose a starting point and the number of hours you have in mind. Include time for the stops themselves, whether that means a long lunch or a brief appointment.',
@@ -148,7 +158,7 @@ export const services: Service[] = [
   {
     slug: 'group-transport',
     title: 'Private group transport',
-    photo: 'van',
+    photo: 'group',
     intro: 'One meeting point and one shared ride for your group.',
     detail:
       'Count everyone in your party and agree on a pickup point that is easy to find. Compare the available cabin sizes with the number of bags you’ll bring.',

@@ -43,7 +43,7 @@ export function PickVehicle({ next, edit, editing }: Next & { edit: () => void }
                 checked={trip.vehicle === v.id}
                 onChange={() => change({ vehicle: v.id })}
               />
-              <Photo id={v.id} small eager />
+              <Photo id={v.id} sizes="(max-width: 540px) 77vw, 160px" eager />
               <span>
                 {v === fits && <span className="recommended">Recommended</span>}
                 <strong>{v.name}</strong>

@@ -144,31 +144,6 @@
   color: #707888;
   opacity: 0.54;
 }
-.choice-list {
-  padding: 8px;
-}
-.choice-list button {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 50px;
-  padding: 10px 16px;
-  text-align: left;
-  font-size: 0.93rem;
-  font-weight: 550;
-  border-radius: 4px;
-}
-.choice-list button:hover,
-.choice-list button:focus-visible {
-  background: var(--warm);
-}
-.choice-list button[aria-pressed='true'] {
-  font-weight: 700;
-  background: #fdf6e1;
-  box-shadow: inset 3px 0 var(--deep);
-}
 .calendar-body,
 .clock-body {
   padding: 14px var(--edge) var(--edge);
@@ -419,12 +394,120 @@
     min-height: clamp(34px, 10.6dvh, 43px);
   }
 }
-@media (max-height: 460px) {
-  .picker-panel.choices {
-    width: min(540px, 100%);
+
+/* Search and fixed choices share a field-width menu. Only calendars and clocks are modal. */
+.field-menu {
+  position: absolute;
+  z-index: 6;
+  inset: calc(100% + 7px) 0 auto;
+  border-radius: 8px;
+  background: white;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--deep);
+  box-shadow:
+    0 12px 32px #000f3b21,
+    0 2px 6px #000f3b0a;
+  overflow: hidden;
+  text-align: left;
+}
+.field-menu.above {
+  inset: auto 0 calc(100% + 7px + var(--label-space, 0px));
+}
+.field-menu .choices {
+  position: static;
+  overflow: visible;
+  max-height: none;
+}
+.choice-list,
+.place-list ul {
+  padding: 6px;
+  margin: 0;
+  max-height: min(304px, var(--room, 40dvh));
+  overflow: auto;
+  list-style: none;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #b6a57e transparent;
+  scroll-padding-block: 6px;
+}
+.choice-list button,
+.place-list li {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 12px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--navy);
+  font-weight: 550;
+  text-align: left;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.choice-list button {
+  justify-content: space-between;
+}
+.field-menu svg {
+  color: #8b5b0d;
+  width: 18px;
+}
+.place-list small {
+  display: block;
+  color: var(--muted);
+  font-weight: 450;
+  font-size: 0.78rem;
+}
+.place-list p {
+  padding: 15px;
+}
+.place-list ul:empty {
+  display: none;
+}
+.choice-list button:is(:hover, :focus-visible),
+.place-list li:hover {
+  background: var(--warm);
+}
+.choice-list button:focus-visible {
+  outline-offset: -3px;
+}
+.choice-list button[aria-pressed='true'],
+.place-list li[aria-selected='true'] {
+  background: #fdf6e1;
+  box-shadow: inset 3px 0 var(--deep);
+  font-weight: 675;
+}
+.control :is(.picker-trigger, input[role='combobox'])[aria-expanded='true'] {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 2px #cc912640;
+}
+.control :is(.picker-trigger, input[role='combobox']):focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 1px;
+}
+.picker-trigger[aria-expanded='true'] > svg:last-child {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .field-menu {
+    animation: menu-appear 0.18s ease-out;
   }
-  .choice-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .picker-trigger > svg:last-child {
+    transition: transform var(--motion);
+  }
+  @keyframes menu-appear {
+    from {
+      opacity: 0.4;
+      translate: 0 3px;
+    }
+  }
+}
+@media (forced-colors: active) {
+  .choice-list button[aria-pressed='true'],
+  .place-list li[aria-selected='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
 }

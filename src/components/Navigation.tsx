@@ -99,9 +99,11 @@ export function Footer() {
     <footer>
       <div className="wrap">
         <div className="footer-brand">
-          <Link to="/" aria-label="Highline home">
-            <BrandMark />
-          </Link>
+          <div className="footer-logo">
+            <Link to="/" aria-label="Highline home">
+              <BrandMark />
+            </Link>
+          </div>
           <Link className="text-link" to="/reservation">
             Reserve a Ride <ArrowRight />
           </Link>

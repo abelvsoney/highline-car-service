@@ -128,7 +128,7 @@
   height: auto;
 }
 .compare-images .photo {
-  height: clamp(194px, 16vw, 245px);
+  aspect-ratio: 1.42;
   transition: transform 240ms ease;
 }
 .compare-images a:hover .photo {

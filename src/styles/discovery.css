@@ -166,12 +166,13 @@ footer nav a:first-child:not(.btn) {
   }
 }
 .footer-brand .text-link {
-  margin-top: 12px;
+  margin-top: 16px;
   display: flex;
   width: fit-content;
 }
-.footer-brand img {
-  max-width: 100%;
+.footer-logo a {
+  display: block;
+  width: fit-content;
 }
 @media (min-width: 1051px) and (max-width: 1190px) {
   .bar,
@@ -196,9 +197,20 @@ footer nav a:first-child:not(.btn) {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+    gap: 16px 24px;
+  }
+  .footer-brand .text-link {
+    margin-top: 0;
   }
 }
 @media (max-width: 650px) {
+  .footer-brand {
+    gap: 4px 16px;
+  }
+  .footer-logo {
+    flex-basis: 100%;
+    margin-bottom: 12px;
+  }
   footer .wrap {
     grid-template-columns: 1fr 1fr;
     gap: 24px 16px;

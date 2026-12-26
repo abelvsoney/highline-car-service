@@ -101,6 +101,9 @@ export function Home() {
         </div>
       </section>
       <section className="warm">
+        <div className="panorama">
+          <Photo id="sound" />
+        </div>
         <RouteExplorer />
       </section>
       <FAQ />
