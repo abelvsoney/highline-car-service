@@ -1,0 +1,763 @@
+﻿import assert from 'node:assert/strict'
+import { before, after, afterEach, test } from 'node:test'
+import { URL } from 'node:url'
+import { env } from 'node:process'
+import { chromium } from 'playwright'
+import { preview } from 'vite'
+
+let server, browser, page
+let problems = []
+const date = '2035-09-10'
+before(async () => {
+  server = await preview({ preview: { host: 'localhost', port: 0, open: false } })
+  browser = await chromium.launch({ channel: env.BROWSER_CHANNEL || 'chrome' })
+})
+after(async () => {
+  await browser?.close()
+  await server?.close()
+})
+afterEach(async () => {
+  await page?.close()
+  assert.deepEqual(problems, [])
+})
+
+async function open(path, width = 1366) {
+  problems = []
+  const origin = 'http://localhost:' + server.httpServer.address().port
+  page = await browser.newPage({
+    baseURL: origin,
+    viewport: { width, height: 840 },
+    timezoneId: 'Asia/Kolkata',
+    hasTouch: width < 600,
+    isMobile: width < 600,
+    reducedMotion: env.TEST_MOTION === 'on' ? 'no-preference' : 'reduce',
+  })
+  page.setDefaultTimeout(5000)
+  page.on('pageerror', (error) => problems.push(error.name))
+  page.on('console', (message) => {
+    if (message.type() === 'error') problems.push('Console error')
+  })
+  page.on('request', (r) => {
+    const url = new URL(r.url())
+    if (
+      url.origin !== origin ||
+      url.search ||
+      r.postData() ||
+      r.method() !== 'GET' ||
+      ['xhr', 'fetch', 'websocket'].includes(r.resourceType()) ||
+      /alex|206-555|4242/i.test(url.pathname)
+    )
+      problems.push('Unexpected request')
+  })
+  // Keep document bytes identical to the build even when local software injects scripts into HTTP pages.
+  await page.route(origin + '/**', (route) =>
+    route.request().resourceType() === 'document'
+      ? route.fulfill({ path: 'dist/index.html', contentType: 'text/html' })
+      : route.continue(),
+  )
+  await page.goto(path)
+  await page.waitForSelector('h1')
+}
+
+async function chooseDate(page, id, iso) {
+  const [year, month] = iso.split('-').map(Number)
+  await page.click('#' + id)
+  const picker = page.locator('.calendar[open]')
+  await picker.locator('.month-nav button:nth-child(2)').click()
+  const current = Number(await picker.locator('.month-nav button:nth-child(2)').innerText())
+  for (let i = 0; i < Math.abs(year - current); i++)
+    await picker
+      .getByRole('button', { name: year > current ? 'Next year' : 'Previous year' })
+      .click()
+  await picker
+    .locator('.year-grid button')
+    .nth(month - 1)
+    .click()
+  await picker.locator('[data-day="' + iso + '"]').click()
+}
+async function chooseTime(page, id, time) {
+  const [hour, minute] = time.split(':')
+  await page.click('#' + id)
+  const clock = page.locator('.clock[open]')
+  await clock.getByLabel('Hour', { exact: true }).fill(String(+hour % 12 || 12))
+  await clock.getByLabel('Minute', { exact: true }).fill(minute)
+  await clock.getByRole('button', { name: +hour >= 12 ? 'PM' : 'AM', exact: true }).click()
+  await clock.locator('.apply-time').click()
+}
+async function chooseOption(page, id, label) {
+  await page.click('#' + id)
+  await page.locator('.choices[open]').getByRole('button', { name: label, exact: true }).click()
+}
+const click = (selector) => page.locator(selector).first().click()
+const button = (name) => page.getByRole('button', { name, exact: true }).click()
+const fill = (id, v) => page.fill('#' + id, v)
+const value = (id) => page.locator('#' + id).evaluate((el) => el.value)
+const submit = () => click('.stage form .btn')
+async function schedule() {
+  await chooseDate(page, 'date', date)
+  await chooseTime(page, 'time', '10:15')
+}
+async function route() {
+  await fill('pickup', 'Downtown Seattle')
+  await fill('destination', 'Bellevue')
+  await page.keyboard.press('Escape')
+  await schedule()
+}
+async function vehicle(id) {
+  await click('[name=vehicle][value=' + id + ']')
+  await submit()
+}
+async function review() {
+  await submit()
+  await button('Use sample details')
+  await submit()
+  await page.waitForSelector('.review')
+}
+async function pay(total) {
+  assert.ok((await page.innerText('.bill')).includes(total))
+  await button('Continue to Payment')
+  await page.waitForSelector('.payment')
+  assert.equal(await page.locator('.payment input').count(), 0)
+  const action = page.getByRole('button', { name: 'Complete itinerary — ' + total })
+  await action.dblclick()
+  assert.ok(await page.isDisabled('.payment .btn'))
+  await page.waitForSelector('.confirmed')
+  assert.ok((await page.innerText('.receipt-fare')).includes(total))
+  const reference = await page.innerText('.ref')
+  assert.match(reference, /HL-[A-F0-9]{6}/)
+  assert.doesNotMatch(await page.innerText('.confirmed'), /demo|simulated|illustrative/i)
+  assert.equal(await page.getAttribute('.assistance a', 'href'), 'tel:+12065550123')
+  await button('View itinerary')
+  assert.ok(await page.locator('#itinerary').evaluate((el) => el.matches(':focus')))
+  await page.evaluate(() => {
+    globalThis.print = () => {
+      globalThis.printRequested = true
+    }
+  })
+  await button('Print Summary')
+  assert.ok(await page.evaluate(() => globalThis.printRequested))
+  await page.emulateMedia({ media: 'print' })
+  assert.ok(await page.isVisible('.receipt-fare .total-line'))
+  assert.ok(await page.isHidden('.success .actions'))
+  await page.emulateMedia({ media: 'screen' })
+  assert.equal(await page.innerText('.ref'), reference)
+  assert.equal(
+    await page.evaluate(() =>
+      [globalThis.localStorage.length, globalThis.sessionStorage.length].join(','),
+    ),
+    '0,0',
+  )
+}
+
+test('Home planner, one-way checkout, duplicate click protection and reset', async () => {
+  await open('/')
+  await route()
+  await click('.planner .btn')
+  await page.waitForSelector('.journey')
+  assert.equal(await value('pickup'), 'Downtown Seattle')
+  assert.equal(await value('date'), date)
+  await submit()
+  await vehicle('sedan')
+  await review()
+  await pay('$95.00')
+  await button('Book Another Ride')
+  assert.equal(await value('pickup'), '')
+  await route()
+  await submit()
+  assert.equal(await page.locator('.option :checked').count(), 0)
+  await vehicle('suv')
+  await submit()
+  assert.equal(await value('email'), '')
+})
+
+test('Airport service, meet and greet, optional stop, child seats and review edits on mobile', async () => {
+  await open('/services/airport-transfers', 390)
+  await click('.detail .btn')
+  assert.equal(await value('service'), 'airport-transfers')
+  await fill('destination', 'Bellevue')
+  await page.keyboard.press('Escape')
+  await fill('flight', 'HL 047')
+  await schedule()
+  await fill('passengers', '5')
+  await submit()
+  assert.ok(await page.isDisabled('[value=sedan]'))
+  assert.equal(await page.locator('.option input').first().getAttribute('value'), 'suv')
+  assert.equal(await page.locator('.recommended').innerText(), 'Recommended')
+  await vehicle('suv')
+  await click('[type=checkbox]')
+  await button('Add child seat')
+  await button('Add extra stop')
+  await submit()
+  assert.ok(await page.isVisible('#stop0-error'))
+  await button('Remove extra stop')
+  await button('Remove child seat')
+  await review()
+  await button('Edit journey')
+  await fill('passengers', '7')
+  await submit()
+  assert.ok(await page.isDisabled('[value=suv]'))
+  assert.match(await page.innerText('.booking > [role=alert]'), /7 passengers/)
+  assert.equal(await page.locator('.option :checked').count(), 0)
+  await vehicle('van')
+  await page.waitForSelector('.review')
+  assert.match(await page.innerText('.itinerary'), /HL 047/)
+  await button('Edit passenger')
+  assert.equal(await value('first'), 'Alex')
+  await submit()
+  await pay('$238.00')
+  assert.match(await page.innerText('.itinerary'), /HL 047/)
+  assert.match(await page.getAttribute('.success img', 'src'), /van-/)
+})
+
+test('Fleet preselection, hourly service, validation and custom tip', async () => {
+  await open('/fleet')
+  await click('.fleet-panel .btn')
+  await button('Hourly')
+  await fill('pickup', 'Hotel')
+  await page.keyboard.press('Escape')
+  await schedule()
+  await fill('duration', '-2')
+  await submit()
+  assert.ok(await page.isVisible('#duration-error'))
+  await fill('duration', '2.5')
+  await submit()
+  assert.ok(await page.isChecked('[value=sedan]'))
+  await submit()
+  assert.equal(await page.locator('[type=checkbox]').count(), 0)
+  await click('[value=custom]')
+  await fill('customTip', '3.05')
+  await review()
+  await button('Edit additional services')
+  assert.equal(await value('customTip'), '3.05')
+  await submit()
+  await pay('$278.05')
+  assert.match(await page.innerText('.itinerary'), /2.5 hr/)
+  assert.equal(await page.locator('.ride li').count(), 1)
+})
+
+test('Cruise drop-off and separate return stop with return pickup greeting', async () => {
+  await open('/services/cruise-transfers')
+  await click('.detail .btn')
+  await button('Round trip')
+  await chooseOption(page, 'direction', 'Drop-off')
+  assert.equal(await value('destination'), 'Pier 66')
+  await fill('pickup', 'Downtown Seattle')
+  await page.keyboard.press('Escape')
+  await fill('ship', 'Sample Ship')
+  await schedule()
+  await chooseDate(page, 'returnDate', date)
+  await chooseTime(page, 'returnTime', '09:00')
+  await page.waitForSelector('.clock [role=alert]')
+  await page.keyboard.press('Escape')
+  await chooseTime(page, 'returnTime', '20:15')
+  await submit()
+  await vehicle('sedan')
+  await click('[type=checkbox]')
+  await button('Add return stop')
+  await fill('returnStop0', 'Space Needle')
+  await review()
+  assert.match(await page.innerText('.itinerary'), /Sample Ship/)
+  await pay('$235.00')
+  assert.match(await page.locator('.ride').last().innerText(), /Space Needle/)
+})
+
+test('History, expired entry guards and safe refresh', async () => {
+  await open('/reservation/payment')
+  await page.waitForSelector('.journey')
+  await page.goto('/reservation/confirmation')
+  await page.waitForSelector('.journey')
+  await route()
+  await submit()
+  await vehicle('sedan')
+  await page.goBack()
+  await page.waitForSelector('.option')
+  assert.ok(await page.isChecked('[value=sedan]'))
+  await page.goForward()
+  await review()
+  await button('Continue to Payment')
+  await page.waitForSelector('.payment')
+  await page.reload()
+  await page.waitForSelector('.journey')
+  assert.equal(await value('pickup'), '')
+})
+
+test('Keyboard location search, free text, swapping and excess luggage', async () => {
+  await open('/reservation')
+  await fill('pickup', 'sea tac')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await fill('destination', 'Sample Address')
+  assert.ok(await page.isVisible('.place-list [role=status]'))
+  await page.keyboard.press('Escape')
+  await button('Swap pickup and destination')
+  assert.equal(await value('pickup'), 'Sample Address')
+  assert.match(await page.innerText('.breakdown'), /Unlisted route/)
+  await schedule()
+  await fill('bags', '11')
+  await submit()
+  await page.waitForSelector('.option')
+  assert.equal(await page.locator('.option :disabled').count(), 3)
+  await button('Edit journey')
+  assert.equal(await value('bags'), '11')
+})
+
+test('Navigation, service directory, menu, FAQ and contact form', async () => {
+  await open('/', 375)
+  await button('Open menu')
+  await click('dialog .btn')
+  await page.waitForSelector('.journey')
+  await click('footer a[href="/services"]')
+  await click('.rows a[href*="hourly"]')
+  await click('.detail .btn')
+  await page.waitForSelector('#duration')
+  await click('footer a[href="/about"]')
+  await page.waitForSelector('.story')
+  await click('footer a[href="/services"]')
+  await click('summary')
+  await page.waitForSelector('details[open] p')
+  const answer = page.locator('.faq details').first()
+  await answer.evaluate((el) =>
+    Promise.all(el.getAnimations({ subtree: true }).map((animation) => animation.finished)),
+  )
+  assert.ok(await answer.locator('p').isVisible())
+  await click('summary')
+  await answer.locator('p').waitFor({ state: 'hidden' })
+  await click('.closing .btn')
+  await page.waitForSelector('.journey')
+  await click('footer a[href="/contact"]')
+  for (const selector of ['.bar', '.menu-content', '.footer-brand', '.contact']) {
+    assert.equal(await page.getAttribute(selector + ' .call-highline', 'href'), 'tel:+12065550123')
+  }
+  await fill('name', 'Sample')
+  await fill('email', 'sample@example.org')
+  await chooseOption(page, 'inquiry', 'General inquiry')
+  await fill('message', 'Sample inquiry')
+  await button('Review inquiry')
+  await button('Submit inquiry')
+  await button('New inquiry')
+  assert.equal(await value('name'), '')
+})
+
+test('Keyboard-only checkout from the header', async () => {
+  await open('/')
+  const press = (key) => page.keyboard.press(key)
+  async function tabTo(selector) {
+    await page.waitForSelector(selector, { state: 'attached' })
+    for (let i = 0; i < 60; i++) {
+      if (await page.locator(selector + ':focus').count()) return
+      await press('Tab')
+    }
+    assert.fail('Unreachable by Tab ' + selector)
+  }
+  async function activate(selector) {
+    await tabTo(selector)
+    await press('Enter')
+  }
+  await activate('header a.btn')
+  await tabTo('#pickup')
+  await page.keyboard.type('downtown')
+  await press('ArrowDown')
+  await press('Enter')
+  await tabTo('#destination')
+  await page.keyboard.type('Bellevue')
+  await press('Escape')
+  await activate('#date')
+  await press('ArrowRight')
+  await press('Enter')
+  await activate('#time')
+  await press('Enter')
+  await activate('.journey .btn')
+  await tabTo('[value=sedan]')
+  await press('Space')
+  await activate('.stage form .btn')
+  await page.waitForSelector('.extras')
+  await activate('.extras .btn')
+  await activate('.sample button')
+  await activate('.traveller .btn')
+  await activate('.review .btn')
+  await activate('.payment .btn')
+  await page.waitForSelector('.confirmed')
+  assert.match(await page.innerText('.receipt-fare'), /\$95\.00/)
+})
+test('Custom pickers, keyboard navigation, counters and terminal overrides', async () => {
+  await open('/reservation', 390)
+  assert.equal(
+    await page.locator('select,input[type=date],input[type=time],input[type=number]').count(),
+    0,
+  )
+  assert.equal(await page.locator('.bill strong').count(), 0)
+  await fill('pickup', 'Bellevue')
+  await fill('destination', 'pier 91')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await page.waitForSelector('#ship')
+  assert.equal(await value('direction'), 'destination')
+  await chooseOption(page, 'service', 'Private transfer')
+  assert.equal(await value('destination'), 'Pier 91')
+  await fill('pickup', 'SEA')
+  await page.keyboard.press('Tab')
+  assert.equal(await value('service'), 'private-transfer')
+  await click('#date')
+  await page.keyboard.press('Escape')
+  await page.waitForSelector('#date:focus')
+  assert.equal(await value('date'), '')
+  await chooseDate(page, 'date', date)
+  await chooseTime(page, 'time', '00:07')
+  assert.equal(await value('time'), '00:07')
+  await click('#time')
+  await button('PM')
+  await button(':45')
+  await click('.apply-time')
+  assert.equal(await value('time'), '12:45')
+  await button('Increase passengers')
+  await button('Increase bags')
+  assert.equal(await value('passengers'), '2')
+  assert.equal(await value('bags'), '1')
+  await button('Decrease bags')
+  assert.ok(await page.isDisabled('[aria-label="Decrease bags"]'))
+  await submit()
+  await page.waitForSelector('.option')
+  const bounds = await page.locator('.continue-action').boundingBox()
+  assert.ok(bounds.y + bounds.height <= 841)
+})
+
+test('Popular routes, reverse journey, estimate and booking handoff', async () => {
+  await open('/service-areas', 390)
+  await click('#map-bellevue')
+  assert.match(await page.innerText('.route-stats'), /105\.50/)
+  const path = page.locator('.route-map .trace')
+  const endpoints = () =>
+    path.evaluate((line) => {
+      const start = line.getPointAtLength(0)
+      const end = line.getPointAtLength(line.getTotalLength())
+      return [start, end].map((p) => [Math.round(p.x), Math.round(p.y)])
+    })
+  const outward = await endpoints()
+  await button('Reverse route')
+  assert.deepEqual(await endpoints(), outward.reverse())
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  assert.equal(await path.evaluate((el) => globalThis.getComputedStyle(el).animationName), 'none')
+  await page.emulateMedia({ reducedMotion: env.TEST_MOTION === 'on' ? 'no-preference' : 'reduce' })
+  await click('.map-copy a[href="/rates"]')
+  assert.equal(await value('pickup'), 'Bellevue')
+  await button('Round trip')
+  await fill('passengers', '4')
+  assert.equal(await page.locator('.quote-row').count(), 2)
+  assert.match(await page.innerText('.quote-row'), /297\.00/)
+  await click('.quote-row')
+  assert.equal(await value('service'), 'airport-transfers')
+  assert.equal(await value('direction'), 'destination')
+  assert.equal(await value('passengers'), '4')
+  assert.ok(await page.isVisible('#returnDate'))
+  await click('footer a[href="/rates"]')
+  await button('Hourly')
+  await fill('duration', '2.5')
+  assert.match(await page.innerText('.quote-row'), /362\.50/)
+  await fill('passengers', '23')
+  await click('.quote aside a[href="/contact"]')
+  assert.match(await value('message'), /23 passengers/)
+  assert.equal(await value('inquiry'), 'Events and groups')
+})
+test('Menus, comparison, galleries and capacity preselection', async () => {
+  await open('/')
+  await button('Services menu')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Escape')
+  assert.ok(await page.locator('[aria-label="Services menu"]:focus').count())
+  await button('Fleet menu')
+  await click('header .bar a[href="/fleet/compare"]')
+  await button('Executive Van')
+  assert.equal(await page.locator('.compare thead th').count(), 2)
+  await click('thead a[href="/fleet/suv"]')
+  await button('Interior')
+  assert.match(await page.locator('.gallery>img').getAttribute('src'), /suv-inside/)
+  await button('Next photo')
+  assert.match(await page.locator('.gallery>img').getAttribute('src'), /suv-756/)
+  await click('.vehicle-view .btn')
+  await route()
+  await submit()
+  assert.ok(await page.isChecked('[value=suv]'))
+  await page.setViewportSize({ width: 390, height: 844 })
+  await button('Open menu')
+  await button('Services menu')
+  await click('dialog a[href="/services/cruise-transfers"]')
+  assert.match(await page.innerText('.steps'), /Pier 66/)
+})
+test('Multi-city timing, added ride removal, advanced luggage and printable review', async () => {
+  await open('/reservation', 390)
+  await button('Multi-city')
+  await route()
+  assert.equal(await value('leg0-pickup'), 'Bellevue')
+  await fill('leg0-destination', 'Downtown Seattle')
+  await page.keyboard.press('Escape')
+  await chooseDate(page, 'leg0-date', date)
+  await chooseTime(page, 'leg0-time', '11:15')
+  await button('Add another ride')
+  await submit()
+  assert.ok(await page.isVisible('#leg1-destination-error'))
+  await button('Remove ride 3')
+  await click('.luggage summary')
+  await button('Increase carry-ons')
+  await button('Increase personal items')
+  await button('Stroller')
+  await submit()
+  assert.ok(await page.isDisabled('[value=sedan]'))
+  await vehicle('suv')
+  await review()
+  assert.match(await page.innerText('.itinerary'), /Ride 2/)
+  assert.match(await page.innerText('.itinerary'), /Stroller/)
+  await pay('$270.00')
+  assert.match(await page.innerText('.itinerary'), /Ride 2/)
+})
+
+test('Compare photos, align mobile fares and reserve the selected vehicle', async () => {
+  await open('/fleet/compare', 320)
+  await button('Interior')
+  assert.equal(await page.locator('.compare-images img[src*="-inside-"]').count(), 3)
+  for (const count of [3, 2]) {
+    const aligned = await page.locator('.vehicle-matrix').evaluate((matrix) => {
+      const pictures = [...matrix.querySelectorAll('.compare-images img')]
+      const amounts = matrix.querySelectorAll('.base-rate td')
+      const middle = (el) => {
+        const r = el.getBoundingClientRect()
+        return r.left + r.width / 2
+      }
+      return pictures.map((img, i) => Math.abs(middle(img) - middle(amounts[i])) < 1)
+    })
+    assert.deepEqual(aligned, Array(count).fill(true))
+    await button('Executive Sedan')
+  }
+  await click('.compare-images a[href="/fleet/van"]')
+  assert.match(await page.locator('.gallery>img').getAttribute('src'), /van-inside/)
+  await page.goBack()
+  await click('.compare [aria-label="Select Luxury SUV"]')
+  await route()
+  await submit()
+  assert.ok(await page.isChecked('[value=suv]'))
+})
+
+test('Service areas stays on one line and long fare summaries scroll with the page', async () => {
+  await open('/services/airport-transfers', 1536)
+  const link = page.locator('.bar a[href="/service-areas"]')
+  await page.evaluate(() => globalThis.document.fonts.ready)
+  for (const width of [1051, 1281, 1536, 1920]) {
+    await page.setViewportSize({ width, height: 728 })
+    const lines = await link.evaluate((el) => {
+      const range = el.ownerDocument.createRange()
+      range.selectNodeContents(el)
+      return range.getClientRects().length
+    })
+    assert.equal(lines, 1)
+    assert.ok(await page.locator('.bar').evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
+  }
+  await click('.detail .btn')
+  await fill('destination', 'Downtown Seattle')
+  await page.keyboard.press('Escape')
+  await schedule()
+  await fill('passengers', '5')
+  await fill('bags', '4')
+  await submit()
+  await vehicle('suv')
+  await click('[type=checkbox]')
+  for (const [i, stop] of [
+    'Pike Place Market',
+    'Fairmont Olympic Hotel',
+    'Seattle Art Museum',
+  ].entries()) {
+    await button('Add child seat')
+    await button('Add extra stop')
+    await fill('stop' + i, stop)
+  }
+  assert.match(await page.innerText('.bill'), /\$265\.00/)
+  assert.equal(await page.locator('.breakdown dl dd').count(), 4)
+  for (const [width, height] of [
+    [1536, 728],
+    [1280, 440],
+    [320, 640],
+  ]) {
+    await page.setViewportSize({ width, height })
+    if (width === 320) {
+      assert.ok(await page.isHidden('.breakdown'))
+      await click('.bill')
+      await page.waitForSelector('.breakdown')
+    }
+    const panel = page.locator('.estimate')
+    await panel.evaluate((el) =>
+      Promise.all(el.getAnimations({ subtree: true }).map((animation) => animation.finished)),
+    )
+    assert.ok(
+      await panel.evaluate((el) =>
+        [el, ...el.querySelectorAll('.breakdown')].every(
+          (part) =>
+            part.scrollHeight <= part.clientHeight + 1 && part.scrollWidth <= part.clientWidth + 1,
+        ),
+      ),
+      'The summary should fit its content at ' + width + 'px',
+    )
+    if (width === 1280) {
+      await page.locator('.extras .btn').scrollIntoViewIfNeeded()
+      const total = await page.locator('.bill').boundingBox()
+      assert.ok(total.y >= 100 && total.y + total.height <= height)
+    }
+  }
+  await button('Hide journey summary')
+  assert.ok(await page.isHidden('.breakdown'))
+})
+
+test('Home trip details follow the terminal and only offer vehicles that fit', async () => {
+  await open('/', 390)
+  await fill('pickup', 'SEA')
+  await fill('destination', 'Bellevue')
+  await page.keyboard.press('Escape')
+  await click('.trip-options summary')
+  await fill('flight', 'AS 212')
+  await chooseOption(page, 'vehicle', 'Executive Sedan')
+  await fill('bags', '3')
+  assert.equal(await value('vehicle'), '')
+  await click('#vehicle')
+  assert.equal(await page.locator('.choices[open]').getByText('Executive Sedan').count(), 0)
+  await button('Luxury SUV')
+  await schedule()
+  await fill('bags', '-1')
+  await click('.trip-options summary')
+  await click('.planner .btn')
+  await page.waitForSelector('#bags-error')
+  assert.ok(await page.isVisible('#bags'))
+  await fill('bags', '3')
+  await click('.planner .btn')
+  await page.waitForSelector('.journey')
+  assert.equal(await value('flight'), 'AS 212')
+  assert.equal(await value('bags'), '3')
+  await submit()
+  assert.ok(await page.isChecked('[value=suv]'))
+  await click('.brand')
+  await click('.trip-options summary')
+  await fill('pickup', 'Pier 66')
+  await page.keyboard.press('Tab')
+  assert.ok(await page.isVisible('#ship'))
+  assert.ok(await page.isHidden('#flight'))
+  await fill('ship', 'Pacific')
+  await button('Hourly')
+  assert.ok(await page.isHidden('#ship'))
+  await button('One-way')
+  assert.equal(await value('ship'), '')
+})
+
+test('A new quote or map route clears old trip details while resume keeps them', async () => {
+  await open('/services/airport-transfers')
+  await click('.detail .btn')
+  await fill('destination', 'Downtown Seattle')
+  await page.keyboard.press('Escape')
+  await fill('flight', 'AS 212')
+  await schedule()
+  await submit()
+  await vehicle('sedan')
+  await click('[type=checkbox]')
+  await button('Add extra stop')
+  await fill('stop0', 'Pike Place Market')
+  await click('[value="15"]')
+  await submit()
+  await button('Use sample details')
+  await click('.bar a[href="/rates"]')
+  await page.getByRole('link', { name: 'Resume your current trip' }).click()
+  assert.match(await page.innerText('.bill'), /161\.00/)
+  assert.equal(await value('flight'), 'AS 212')
+  await click('.bar a[href="/rates"]')
+  await fill('destination', 'Tacoma')
+  await page.keyboard.press('Escape')
+  assert.match(await page.innerText('.quote-row'), /119\.50/)
+  await click('.quote-row')
+  assert.match(await page.innerText('.bill'), /119\.50/)
+  assert.doesNotMatch(
+    await page.innerText('.estimate'),
+    /Alex Morgan|Gratuity|Extra stop|Meet & greet/,
+  )
+  assert.equal(await value('flight'), '')
+  assert.equal(await value('date'), '')
+  await fill('flight', 'AS 560')
+  await click('.bar a[href="/service-areas"]')
+  await click('#map-bellevue')
+  await click('.map-copy .btn')
+  assert.equal(await value('destination'), 'Bellevue')
+  assert.equal(await value('flight'), '')
+})
+
+test('Every visible map label selects its own destination', async () => {
+  await open('/service-areas')
+  await page.evaluate(() => globalThis.document.fonts.ready)
+  for (const width of [320, 390, 430, 1024, 1366]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.locator('.route-map').evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    const missed = await page.locator('.route-map button span').evaluateAll((labels) =>
+      labels
+        .filter((label) => {
+          const rect = label.getBoundingClientRect()
+          for (let x = rect.left + 2; x < rect.right; x += 4) {
+            for (let y = rect.top + 2; y < rect.bottom; y += 4) {
+              const hit = label.ownerDocument.elementFromPoint(x, y)
+              if (!label.parentElement.contains(hit)) return true
+            }
+          }
+          return false
+        })
+        .map((label) => label.textContent),
+    )
+    assert.deepEqual(missed, [], 'Overlapping label at ' + width)
+    await click('#map-bellevue')
+    const label = await page.locator('#map-downtown span').boundingBox()
+    await page.mouse.click(label.x + label.width * 0.79, label.y + label.height * 0.33)
+    assert.match(await page.innerText('.endpoints'), /Downtown Seattle/)
+  }
+})
+
+test('Mobile Tab and Shift+Tab keep the luggage control above Continue', async () => {
+  await open('/reservation')
+  for (const width of [320, 390, 844]) {
+    await page.setViewportSize({ width, height: width === 844 ? 390 : 720 })
+    await page.evaluate(() => globalThis.scrollTo(0, 0))
+    await page.focus('#service')
+    const summary = page.locator('.luggage summary')
+    const visible = () =>
+      summary.evaluate((el) => {
+        const rect = el.getBoundingClientRect()
+        const bar = el.ownerDocument.querySelector('.continue-action').getBoundingClientRect()
+        return (
+          el.matches(':focus') &&
+          rect.bottom < Math.min(bar.top, globalThis.innerHeight) &&
+          rect.top > el.ownerDocument.querySelector('header').getBoundingClientRect().bottom
+        )
+      })
+    for (let i = 0; i < 16; i++) {
+      await page.keyboard.press('Tab')
+      assert.equal(await page.locator('body:focus').count(), 0)
+      if (await summary.evaluate((el) => el.matches(':focus'))) break
+    }
+    assert.ok(await visible(), 'Forward at ' + width)
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Shift+Tab')
+    assert.ok(await visible(), 'Backward at ' + width)
+  }
+})
+
+test('Compact branding and fleet action placement survive viewport changes', async () => {
+  await open('/fleet')
+  await page.evaluate(() => globalThis.document.fonts.ready)
+  for (const width of [320, 390, 580, 581, 768, 1051, 1366]) {
+    await page.setViewportSize({ width, height: 820 })
+    const logo = page.locator('.brand img')
+    await logo.evaluate((img) => img.decode())
+    const src = await logo.evaluate((img) => img.currentSrc)
+    assert.match(src, width <= 580 ? /emblem-/ : /highline/)
+    assert.ok((await logo.boundingBox()).width >= (width <= 580 ? 32 : 240))
+    const positions = []
+    for (const id of ['sedan', 'suv', 'van']) {
+      await click('.tabs #' + id)
+      positions.push(
+        await page
+          .locator('.fleet-panel')
+          .evaluate((el) => el.querySelector('.btn').offsetTop - el.offsetTop),
+      )
+    }
+    assert.equal(new Set(positions).size, 1, 'Fleet position at ' + width)
+  }
+})

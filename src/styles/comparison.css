@@ -1,0 +1,425 @@
+/* A fixed label column keeps the class selector and the comparison rows aligned. */
+.compare {
+  --label-width: clamp(200px, 18vw, 260px);
+  --cell-gap: clamp(12px, 1.6vw, 24px);
+  padding-block: clamp(38px, 4.5vw, 72px) var(--space);
+}
+.compare-intro,
+.compare-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.compare-intro {
+  align-items: flex-end;
+  margin-bottom: 38px;
+}
+.compare-intro .kicker {
+  margin-bottom: 12px;
+}
+.view-switch {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--warm);
+  border-radius: var(--radius);
+}
+.view-switch button,
+.class-options button,
+.compare tbody th span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.view-switch button,
+.class-options button {
+  min-height: 44px;
+  font-size: 0.89rem;
+  font-weight: 600;
+}
+.view-switch button {
+  padding: 0 20px;
+  color: var(--body);
+  justify-content: center;
+  border-radius: 3px;
+  transition:
+    background-color var(--motion),
+    color var(--motion);
+}
+.view-switch button[aria-pressed='true'] {
+  background: var(--navy);
+  color: white;
+}
+.view-switch button[aria-pressed='true'] svg {
+  color: var(--gold);
+}
+.view-switch button[aria-pressed='false']:hover {
+  background: #eae6dc;
+}
+.vehicle-matrix {
+  position: relative;
+}
+.class-options {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--label-width);
+  border-top: 1px solid var(--deep);
+  padding-top: 16px;
+  z-index: 1;
+}
+.class-options p {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 8px;
+  color: var(--navy);
+}
+.class-check {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--input);
+  border-radius: 3px;
+}
+.class-check svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.4;
+}
+.class-options button[aria-pressed='true'] .class-check {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: white;
+}
+.class-options button:enabled:hover .class-check {
+  color: var(--navy);
+  background: var(--gold);
+  border-color: var(--deep);
+}
+.compare table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+.legend-space {
+  width: var(--label-width);
+}
+.compare table :is(th, td) {
+  padding: 0 0 0 var(--cell-gap);
+}
+.compare table :is(th, td):first-child {
+  padding-left: 0;
+}
+.compare-images a {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+.compare-images:has(td:last-child:nth-child(3)) .photo {
+  aspect-ratio: 1.72;
+  height: auto;
+}
+.compare-images .photo {
+  height: clamp(194px, 16vw, 245px);
+  transition: transform 240ms ease;
+}
+.compare-images a:hover .photo {
+  transform: scale(1.035);
+}
+.compare-names > * {
+  position: sticky;
+  top: var(--bar);
+  background: white;
+  z-index: 2;
+  box-shadow: 0 1px var(--line);
+}
+.compare a:focus-visible {
+  outline-offset: -3px;
+}
+.compare a {
+  scroll-margin-top: 108px;
+}
+.compare-names th a {
+  display: block;
+  padding-block: 20px 24px;
+}
+.compare-names th span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font: clamp(1.35rem, 1.95vw, 1.75rem)/1.25 var(--serif);
+}
+.compare-names th svg {
+  color: #92650f;
+  width: 18px;
+  transition: transform var(--motion);
+}
+.compare-names th a:hover svg {
+  transform: translate(3px, -3px);
+}
+.compare-names small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+.compare tbody :is(th, td) {
+  padding-block: 18px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.compare tbody th,
+.compare tfoot .legend-space {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.compare tbody th svg {
+  width: 18px;
+  color: #92650f;
+}
+.compare tbody td {
+  font-weight: 550;
+}
+.compare tbody tr:not(.base-rate):hover {
+  background: var(--warm);
+}
+.compare tbody .base-rate > * {
+  background: var(--navy);
+  color: var(--gold);
+  vertical-align: middle;
+  border: 0;
+}
+.compare tbody .base-rate th {
+  padding-left: 20px;
+  color: white;
+}
+.compare tbody .base-rate th span {
+  display: block;
+}
+.base-rate small {
+  display: block;
+  font-size: 0.8rem;
+  color: #e1e6f3;
+  font-weight: 450;
+}
+.compare .base-rate td {
+  font: 2rem var(--serif);
+}
+.compare ul {
+  list-style: none;
+  padding: 0;
+  font-size: 0.9rem;
+  font-weight: 450;
+  color: var(--body);
+}
+.compare li + li {
+  margin-top: 6px;
+}
+.compare tfoot td {
+  padding-block: 22px;
+}
+.compare .btn {
+  min-height: 46px;
+  width: 100%;
+  background: white;
+  border: 1px solid var(--navy);
+  color: var(--navy);
+}
+.compare .btn:hover {
+  background: var(--navy);
+  color: white;
+}
+.fit-link {
+  display: block;
+  font-size: 0.84rem;
+}
+.fit-link strong {
+  display: block;
+  text-decoration: underline;
+}
+.compare-note {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.compare-note a {
+  flex: none;
+}
+@media (max-width: 1000px) {
+  .compare-intro {
+    margin-bottom: 18px;
+  }
+  .class-options {
+    position: static;
+    width: auto;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 8px 0 14px;
+    border-top-color: var(--line);
+  }
+  .class-options p {
+    margin: 0 auto 0 0;
+  }
+  .compare .legend-space {
+    width: 0;
+  }
+  .compare .legend-space > * {
+    display: none;
+  }
+  .compare table {
+    position: relative;
+    text-align: center;
+  }
+  .compare table :is(th, td) {
+    padding-inline: 6px;
+  }
+  .compare table :is(th, td):first-child {
+    padding-inline: 0;
+  }
+  .compare-names th span {
+    justify-content: center;
+  }
+  .compare-images .photo {
+    height: auto;
+    aspect-ratio: 1.55;
+  }
+  .compare tbody th,
+  .compare tbody .base-rate th {
+    padding: 0;
+    vertical-align: top;
+    font-size: 0.81rem;
+  }
+  .compare tbody th span {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    padding-top: 10px;
+    justify-content: center;
+    gap: 6px;
+  }
+  .compare tbody td {
+    padding-block: 40px 14px;
+  }
+  .compare tbody .base-rate td {
+    padding-block: 36px 14px;
+  }
+  .base-rate small {
+    display: inline;
+    margin-left: 6px;
+    font-size: inherit;
+  }
+  .base-rate small:before {
+    content: '· ';
+    margin-right: 4px;
+  }
+  .compare-intro h1 {
+    font-size: clamp(2rem, 5vw, 2.85rem);
+  }
+}
+@media (max-width: 760px) {
+  .compare-intro {
+    display: block;
+    margin-bottom: 0;
+  }
+  .view-switch {
+    margin-top: 24px;
+  }
+  .view-switch button {
+    flex: 1;
+    padding: 0 6px;
+  }
+  .class-options {
+    border: 0;
+    justify-content: space-around;
+    gap: 4px;
+    padding: 8px 0;
+  }
+  .class-options p,
+  .compare-names th svg {
+    display: none;
+  }
+  .compare-names th a {
+    padding: 12px 0 16px;
+  }
+  .compare-names th span {
+    font-size: 1.15rem;
+  }
+  .compare-names small {
+    font-size: 0.75rem;
+    line-height: 1.45;
+  }
+  .compare table :is(th, td):not(:first-child) {
+    padding-inline: 4px;
+  }
+  .compare .btn {
+    padding: 10px 4px;
+    gap: 6px;
+    font-size: 0.83rem;
+  }
+  .compare ul {
+    font-size: 0.81rem;
+    line-height: 1.45;
+  }
+  .compare-note {
+    align-items: start;
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+@media (max-width: 530px) {
+  .compare {
+    --gutter: 14px;
+  }
+  .compare table {
+    font-size: 0.84rem;
+  }
+  .compare .base-rate td {
+    font-size: 1.6rem;
+  }
+  .compare-names th {
+    vertical-align: top;
+  }
+  .compare-names th span {
+    font-size: clamp(1rem, 4.65vw, 1.3rem);
+    text-wrap: balance;
+  }
+  .compare-names:has(th:nth-child(4)) th span {
+    width: min-content;
+    margin-inline: auto;
+  }
+  .compare-names small {
+    font-size: 0.72rem;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  .compare-images .photo {
+    aspect-ratio: 1.36;
+  }
+  .compare .btn svg {
+    width: 15px;
+  }
+  .compare ul {
+    font-size: 0.76rem;
+    overflow-wrap: anywhere;
+  }
+  .compare li {
+    min-height: 2.9em;
+    text-wrap: balance;
+  }
+  .compare-intro h1 {
+    font-size: clamp(1.95rem, 9.6vw, 2.65rem);
+  }
+  .compare tbody th,
+  .compare tbody .base-rate th {
+    font-size: 0.77rem;
+  }
+}

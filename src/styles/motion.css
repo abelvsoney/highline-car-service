@@ -1,0 +1,414 @@
+/* Keep interactive controls available throughout each entrance. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root {
+    --settle: cubic-bezier(0.2, 0.75, 0.25, 1);
+    --reveal: 220ms var(--settle);
+  }
+
+  .hero-copy > *,
+  .intro h1 {
+    animation: arrive 520ms var(--settle) backwards;
+  }
+  .hero-copy h1 {
+    animation-delay: 55ms;
+  }
+  .hero-copy h1 + p {
+    animation-delay: 110ms;
+  }
+  .hero-copy .actions {
+    animation: enter 300ms 155ms var(--settle) backwards;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0.48;
+      transform: translateY(12px);
+    }
+  }
+
+  /* Keep the border's original space so the emblem stays precisely centered. */
+  .signature {
+    position: relative;
+    border-color: transparent;
+  }
+  .signature::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 -1px;
+    width: 1px;
+    background: var(--gold);
+    animation: divider 540ms var(--settle);
+  }
+  @keyframes divider {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @media (max-width: 760px) {
+    .signature::before {
+      inset: -1px 0 auto;
+      height: 1px;
+      width: auto;
+      animation-name: draw-line;
+    }
+  }
+  @keyframes draw-line {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @supports (mask-image: linear-gradient(black, transparent)) {
+    .signature img {
+      mask-image: linear-gradient(105deg, black 38%, rgb(0 0 0 / 14%) 60%);
+      mask-size: 300% 100%;
+      mask-repeat: no-repeat;
+      animation: unveil 780ms 70ms cubic-bezier(0.32, 0.1, 0.18, 1) backwards;
+    }
+    @keyframes unveil {
+      from {
+        mask-position: 100% 0;
+      }
+      to {
+        mask-position: 0 0;
+      }
+    }
+  }
+
+  /* The page remains readable at every point in the scroll. */
+  @supports (animation-timeline: view()) {
+    .section .kicker::before,
+    .faq .kicker::before {
+      transform-origin: left;
+      animation: draw-line linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 20%;
+    }
+    .story h2,
+    .service-list > h2,
+    .fleet-head h2,
+    .steps h3,
+    .closing h2 {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 18%;
+    }
+    @keyframes rise {
+      from {
+        opacity: 0.76;
+        translate: 0 10px;
+      }
+    }
+    .story > .photo,
+    .feature > .photo {
+      animation: photo-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+    @keyframes photo-in {
+      from {
+        clip-path: inset(6% 3% round var(--radius));
+        opacity: 0.68;
+      }
+      to {
+        clip-path: inset(0 round var(--radius));
+      }
+    }
+    .steps li {
+      position: relative;
+      border-color: transparent;
+    }
+    .steps li::before {
+      content: '';
+      position: absolute;
+      inset: -1px 0 auto;
+      height: 1px;
+      background: var(--gold);
+      transform-origin: left;
+      animation: draw-line linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+  }
+
+  /* Reveal the selected class and its details together. */
+  .fleet-panel > .photo,
+  .gallery > .photo,
+  .compare-images .photo,
+  .success > .photo {
+    animation: reveal-photo 340ms var(--settle);
+  }
+  @keyframes reveal-photo {
+    from {
+      opacity: 0.66;
+      clip-path: inset(0 3% 0 0 round var(--radius));
+    }
+    to {
+      clip-path: inset(0 round var(--radius));
+    }
+  }
+  .fleet-panel > div > :is(h2, h3, p, .fleet-description, .capacity, .from-price) {
+    animation: detail-in var(--reveal) backwards;
+  }
+  .fleet-panel > div > :is(.capacity, .from-price) {
+    animation-delay: 45ms;
+  }
+  @keyframes detail-in {
+    from {
+      opacity: 0.6;
+      translate: 7px 0;
+    }
+  }
+
+  /* A single pass along the path, ending at the actual destination. */
+  .route-map {
+    --travel: 480ms;
+  }
+  .trace {
+    stroke-dasharray: 1;
+    animation: trace var(--travel) ease-in-out;
+  }
+  @keyframes trace {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  .arrival-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: arrival 360ms var(--travel) ease-out;
+  }
+  @keyframes arrival {
+    from {
+      opacity: 0.95;
+      scale: 0.65;
+    }
+    to {
+      opacity: 0;
+      scale: 1.5;
+    }
+  }
+  .endpoints > div {
+    animation: detail-in var(--reveal);
+  }
+  .flip svg {
+    transition: transform var(--reveal);
+  }
+  .flip[aria-pressed='true'] svg {
+    transform: rotate(180deg);
+  }
+  .route-map button::before {
+    transition:
+      box-shadow var(--motion),
+      background-color var(--motion);
+  }
+  .route-list button,
+  .class-check,
+  .tip label,
+  .items button,
+  .counter button,
+  .extra input[type='checkbox'],
+  .gallery-tools button,
+  .flip {
+    transition:
+      border-color var(--motion),
+      background-color var(--motion),
+      box-shadow var(--motion),
+      color var(--motion);
+  }
+  .rows a > div,
+  .btn svg,
+  .swap svg {
+    transition: transform var(--motion);
+  }
+  .rows a,
+  .route-list button {
+    position: relative;
+  }
+  .rows a::after,
+  .route-list button::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 1px;
+    background: var(--deep);
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform var(--reveal);
+  }
+  :is(.rows a, .route-list button):is(:hover, :focus-visible)::after {
+    transform: scaleX(1);
+  }
+  .quote-row svg,
+  .gallery-tools button svg {
+    transition: transform var(--motion);
+  }
+  @media (hover: hover) {
+    .quote-row:hover svg,
+    .gallery-tools button:last-child:hover svg {
+      transform: translateX(3px);
+    }
+    .gallery-tools button:first-child:hover svg {
+      transform: translateX(-3px);
+    }
+    .rows a:hover > div {
+      transform: translateX(5px);
+    }
+    .btn:hover .lucide-arrow-right {
+      transform: translateX(3px);
+    }
+    .swap:hover svg {
+      transform: rotate(180deg);
+    }
+  }
+  .btn:active:not(:disabled) {
+    scale: 0.985;
+  }
+  .btn {
+    transition:
+      background-color var(--motion),
+      color var(--motion),
+      scale 150ms ease;
+  }
+  /* Keep the selection and progress rules aligned with their controls. */
+  .progress li,
+  .tabs button,
+  .modes button {
+    position: relative;
+  }
+  .progress [aria-current='step'],
+  .tabs button[aria-selected='true'],
+  .modes button[aria-pressed='true'] {
+    border-bottom-color: var(--line);
+    box-shadow: none;
+  }
+  .progress [aria-current='step']::after,
+  .tabs button[aria-selected='true']::after,
+  .modes button[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -2px;
+    height: 2px;
+    background: var(--deep);
+    transform-origin: left;
+    animation: draw-line var(--reveal);
+  }
+  .progress [aria-current='step'] span,
+  .option-price .lucide-check,
+  .items .lucide-check,
+  .class-check svg,
+  .extra input:checked::after {
+    animation: select-in 180ms var(--settle);
+  }
+  @keyframes select-in {
+    from {
+      scale: 0.8;
+    }
+  }
+  .time-part button svg {
+    transition: translate var(--motion);
+  }
+  .time-part button:first-child:active svg {
+    translate: 0 -3px;
+  }
+  .time-part button:last-child:active svg {
+    translate: 0 3px;
+  }
+  .counter output span,
+  .apply-time span {
+    display: inline-block;
+  }
+  .counter output span,
+  .apply-time span,
+  .breakdown dd,
+  .bill strong span:last-child,
+  .route-stats strong,
+  .quote-row strong {
+    animation: amount-in 180ms var(--settle);
+  }
+  @keyframes amount-in {
+    from {
+      opacity: 0.65;
+      translate: 0 3px;
+    }
+  }
+  .summary-vehicle,
+  .field-returnDate,
+  .field-returnTime,
+  .field-duration,
+  .more-rides fieldset,
+  .extras .field,
+  .luggage[open] > .pair,
+  .calendar-body .days,
+  .calendar-body .year-grid,
+  .contact .result {
+    animation: stage-in var(--reveal);
+  }
+  .month-nav button:nth-child(2) svg {
+    transition: transform var(--motion);
+  }
+  .calendar-body:has(.year-grid) .month-nav button:nth-child(2) svg {
+    transform: rotate(180deg);
+  }
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    .faq details::details-content {
+      interpolate-size: allow-keywords;
+      height: 0;
+      overflow: clip;
+      transition:
+        height var(--reveal),
+        content-visibility var(--reveal) allow-discrete;
+    }
+    .faq details[open]::details-content {
+      height: auto;
+    }
+  }
+  /* Keep the mobile action bar anchored to the viewport while steps change. */
+  .stage {
+    animation: stage-in 200ms ease-out;
+  }
+  @keyframes stage-in {
+    from {
+      opacity: 0.64;
+    }
+  }
+  .breakdown.open,
+  details[open] p {
+    animation: enter 210ms var(--settle);
+  }
+  dialog[open]::backdrop {
+    animation: shade 190ms ease-out;
+  }
+  @keyframes shade {
+    from {
+      opacity: 0;
+    }
+  }
+  header dialog[open] {
+    animation: menu-in 230ms var(--settle);
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0.45;
+      transform: translateY(-18px);
+    }
+  }
+  @media (max-width: 600px) {
+    .picker-panel[open] {
+      animation: sheet-in 240ms var(--settle);
+    }
+    @keyframes sheet-in {
+      from {
+        opacity: 0.5;
+        transform: translateY(40px);
+      }
+    }
+  }
+  .success .seal path {
+    stroke-dasharray: 32;
+    animation: check-in 420ms 80ms var(--settle) backwards;
+  }
+  @keyframes check-in {
+    from {
+      stroke-dashoffset: 32;
+    }
+  }
+}

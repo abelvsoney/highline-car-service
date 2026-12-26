@@ -1,0 +1,339 @@
+.plan-head {
+  flex-wrap: wrap;
+}
+.plan-head .modes button {
+  padding-inline: clamp(9px, 1.15vw, 18px);
+}
+.journey .plan-head .modes button {
+  font-size: 0.875rem;
+  padding-inline: 10px;
+  gap: 6px;
+}
+.trip-options {
+  margin-top: 16px;
+}
+.trip-options summary {
+  width: fit-content;
+  gap: 9px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding-block: 12px;
+}
+.trip-options summary svg {
+  width: 18px;
+  color: #92650f;
+  transition: transform var(--motion);
+}
+.trip-options[open] summary svg {
+  transform: rotate(45deg);
+}
+.trip-options summary span::before {
+  content: '·';
+  margin-right: 8px;
+}
+.trip-options summary span {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.trip-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 16px 22px;
+  margin-top: 6px;
+}
+.trip-options:has(.field-flight, .field-ship) .trip-fields {
+  grid-template-columns: minmax(160px, 0.7fr) repeat(2, minmax(0, 1fr));
+}
+.trip-options p {
+  padding: 12px 0 18px;
+}
+@media (max-width: 760px) {
+  .trip-fields,
+  .trip-options:has(.field-flight, .field-ship) .trip-fields {
+    grid-template-columns: 100%;
+  }
+  .trip-options summary {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 5px 8px;
+  }
+}
+.more-rides .pair:last-of-type {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 440px) {
+  .more-rides .pair:last-of-type {
+    grid-template-columns: 100%;
+  }
+}
+.ride-label,
+.more-rides legend {
+  font: 1.48rem var(--serif);
+  color: var(--navy);
+}
+.ride-label span {
+  display: inline-block;
+  font: 500 0.8rem var(--sans);
+  color: var(--muted);
+  margin-left: 12px;
+}
+.planner .ride-label {
+  margin-bottom: 18px;
+}
+.more-rides fieldset {
+  border-top: 1px solid var(--line);
+  margin: 24px 0 14px;
+  min-width: 0;
+  position: relative;
+}
+.more-rides legend {
+  padding-right: 18px;
+}
+.more-rides .pair {
+  margin-top: 20px;
+}
+.remove-leg {
+  position: absolute;
+  top: -36px;
+  right: 0;
+  background: white;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  min-height: 42px;
+  font-size: 0.8rem;
+}
+.planner .remove-leg {
+  background: var(--warm);
+}
+.more-rides .text-link:hover,
+.remove-leg:hover {
+  text-decoration: underline;
+}
+.luggage {
+  border-block: 1px solid var(--line);
+}
+.luggage summary {
+  gap: 9px;
+  font-size: 0.9rem;
+  padding-block: 16px;
+}
+.luggage summary span {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+.luggage .items svg {
+  transform: none;
+}
+.luggage fieldset {
+  margin-block: 20px 12px;
+}
+.luggage legend {
+  font-size: 0.9rem;
+  font-weight: 650;
+  margin-bottom: 8px;
+}
+.luggage p {
+  padding-right: 0;
+}
+.items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.items button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  min-height: 44px;
+  background: white;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.items svg {
+  width: 16px;
+}
+.items button[aria-pressed='true'] {
+  background: var(--navy);
+  color: white;
+  border-color: var(--navy);
+}
+.items button:disabled {
+  opacity: 1;
+}
+.items button:enabled:hover {
+  border-color: var(--deep);
+}
+.items button[aria-pressed='true'] svg {
+  color: var(--gold);
+}
+.quote {
+  margin-top: 36px;
+  align-items: start;
+}
+.quote .modes {
+  margin-bottom: 24px;
+}
+.quote .modes button {
+  flex: 1;
+  padding-inline: 5px;
+}
+.quote-place,
+.quote .pair,
+.quote .field-duration {
+  margin-bottom: 18px;
+  position: relative;
+}
+.quote .quote-place:has(.flip) {
+  padding-right: 56px;
+}
+.quote .flip {
+  position: absolute;
+  right: 0;
+  top: 32px;
+  transform: rotate(90deg);
+}
+.quote aside {
+  padding: clamp(22px, 3.5vw, 50px);
+  border-top: 3px solid var(--gold);
+}
+.quote aside h2 + p {
+  margin: 6px 0 18px;
+}
+.quote-row,
+.too-small {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 17px;
+  border-top: 1px solid #ffffff45;
+  margin: 0;
+}
+.quote-row strong {
+  margin-left: auto;
+  color: var(--highlight);
+  font-variant-numeric: tabular-nums;
+}
+.quote-row:hover {
+  color: var(--gold);
+}
+.too-small {
+  color: #c4cde4 !important;
+}
+.quote aside .small {
+  margin-top: 22px;
+  color: #d8dbe1;
+}
+.quote aside .text-link {
+  color: var(--gold);
+  margin-top: 10px;
+}
+.tariff > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4vw;
+  margin-block: 36px;
+}
+.tariff article {
+  padding-top: 22px;
+  border-top: 1px solid var(--deep);
+}
+.tariff dl {
+  margin-block: 20px;
+}
+.tariff dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.tariff dd {
+  font-weight: 600;
+}
+.tariff > p + .text-link {
+  margin-top: 16px;
+}
+@media (max-width: 1190px) {
+  .plan-head .modes svg {
+    display: none;
+  }
+  .journey .plan-head .modes {
+    width: 100%;
+  }
+  .journey .plan-head .modes button {
+    flex: 1;
+  }
+}
+@media (max-width: 900px) {
+  .plan-head .modes {
+    width: 100%;
+    order: 2;
+  }
+  .plan-head .modes button {
+    flex: 1;
+  }
+  .planner .plan-head h2 {
+    width: auto;
+  }
+  .quote {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .tariff > div {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 540px) {
+  .field label {
+    font-size: 0.875rem;
+  }
+  .plan-head .modes button,
+  .journey .plan-head .modes button {
+    padding-inline: 2px;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    flex: auto;
+  }
+  .ride-label span {
+    display: block;
+    margin: 6px 0;
+  }
+  .quote-row,
+  .too-small {
+    font-size: 0.88rem;
+    gap: 6px;
+  }
+  .quote aside {
+    padding-inline: 16px;
+  }
+  .quote .modes button {
+    font-size: 0.875rem;
+  }
+  .luggage summary {
+    font-size: 0.82rem;
+  }
+  .luggage summary span {
+    font-size: 0.73rem;
+  }
+  .luggage summary svg:first-child {
+    display: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .plan-head .modes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .plan-head .modes svg {
+    display: block;
+  }
+}

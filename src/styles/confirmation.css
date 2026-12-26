@@ -1,0 +1,377 @@
+.booking.confirmed {
+  padding-block: clamp(24px, 3vw, 44px) var(--space);
+}
+.success {
+  display: grid;
+  grid-template-columns: 55% 45%;
+  border-radius: var(--radius);
+  overflow: hidden;
+  animation: enter 0.4s ease;
+}
+.success .photo {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 0;
+  object-position: center 61%;
+}
+.success-copy {
+  padding: clamp(30px, 3vw, 48px);
+  align-self: center;
+}
+.success .kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.76rem;
+  margin-bottom: 14px;
+}
+.success .kicker:before {
+  display: none;
+}
+.seal {
+  width: 30px;
+  height: 30px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  padding: 5px;
+  stroke-width: 2;
+}
+.success h1 {
+  font-size: clamp(2.1rem, 3.4vw, 3.1rem);
+}
+.success .ref {
+  margin-top: 16px;
+  font-size: 0.96rem;
+  color: #d5daea;
+}
+.ref strong {
+  display: inline-block;
+  margin-left: 6px;
+  letter-spacing: 0.06em;
+  color: white;
+}
+.success .actions {
+  margin-top: 26px;
+  gap: 8px clamp(18px, 2vw, 32px);
+}
+.success .btn {
+  padding-inline: 22px;
+  min-height: 48px;
+  font-size: 0.8rem;
+}
+.success .text-link {
+  font-size: 0.86rem;
+  gap: 8px;
+}
+.success .text-link svg {
+  color: var(--gold);
+  width: 17px;
+}
+.success .text-link:hover svg {
+  transform: translateY(3px);
+}
+.receipt {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(340px, 1fr);
+  gap: clamp(28px, 5vw, 80px);
+  margin-block: clamp(32px, 3.6vw, 52px);
+}
+.receipt h2 {
+  font-size: clamp(1.6rem, 2.2vw, 2rem);
+}
+.receipt .small {
+  margin-top: 8px;
+  font-size: 0.88rem;
+}
+.receipt .itinerary section {
+  border: none;
+  margin: 0;
+  padding: 22px 0 0;
+}
+.receipt .ride + .ride,
+.receipt .itinerary .guest {
+  margin-top: 26px;
+  border-top: 1px solid var(--line);
+}
+.ride h3,
+.guest h2 + p,
+.method {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 550 0.93rem/1.6 var(--sans);
+}
+.ride h3 {
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.ride h3 strong {
+  padding-right: 12px;
+  border-right: 1px solid var(--line);
+}
+.ride h3 svg,
+.guest svg,
+.method svg {
+  color: #92650f;
+}
+.ride ol {
+  padding: 0;
+  list-style: none;
+  margin-top: 20px;
+}
+.ride li {
+  position: relative;
+  padding-left: 32px;
+  font-weight: 550;
+  line-height: 1.5;
+}
+.ride li:not(:last-child) {
+  padding-bottom: 18px;
+}
+.ride li span {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.81rem;
+}
+.ride li:before,
+.ride li:not(:last-child):after {
+  content: '';
+  position: absolute;
+}
+.ride li:before {
+  left: 4px;
+  top: 4px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--navy);
+  border-radius: 50%;
+}
+.ride li:last-child:not(:only-child):before {
+  background: var(--navy);
+}
+.ride li:not(:last-child):after {
+  top: 16px;
+  left: 9.5px;
+  bottom: -4px;
+  border-left: 1px solid var(--deep);
+}
+.receipt .ride-notes {
+  font-size: 0.9rem;
+  margin: 14px 0 0 32px;
+}
+.receipt .ride-notes div {
+  display: block;
+}
+.receipt .ride-notes dd {
+  text-align: left;
+}
+.guest address,
+.guest-notes {
+  font: 400 0.92rem/1.75 var(--sans);
+  margin-top: 16px;
+  white-space: pre-line;
+}
+.guest address > *,
+.guest-notes strong,
+.receipt-fare strong {
+  display: block;
+  color: var(--navy);
+}
+.receipt-fare {
+  --pad: clamp(22px, 2.3vw, 36px);
+  border-top: 2px solid var(--deep);
+  padding: var(--pad) var(--pad) 0;
+  background: var(--warm);
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+.receipt-fare p {
+  margin-top: 16px;
+  font-size: 0.88rem;
+}
+.receipt-fare dl {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.receipt-fare dt {
+  max-width: none;
+  flex: 1;
+  color: var(--body);
+}
+.receipt-fare .total-line {
+  align-items: center;
+  margin: 18px calc(-1 * var(--pad)) 0;
+  padding: 16px var(--pad);
+  background: var(--navy);
+}
+.receipt-fare .total-line dt {
+  color: white;
+  font-weight: 600;
+}
+.receipt-fare .total-line dd {
+  color: var(--gold);
+  font: 500 clamp(1.5rem, 2.1vw, 1.85rem)/1.25 var(--serif);
+}
+.receipt-fare .method {
+  margin: 0;
+  padding-block: 16px;
+  font-size: 0.84rem;
+}
+.assistance {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 0.88rem;
+}
+.next-ride {
+  border-top: 1px solid var(--line);
+  padding-top: 28px;
+}
+@media screen and (max-width: 960px) {
+  .success {
+    grid-template-columns: 58% 42%;
+  }
+  .success-copy {
+    padding: 24px;
+  }
+  .success .actions {
+    margin-top: 20px;
+    gap: 6px 16px;
+  }
+  .success .btn {
+    padding-inline: 14px;
+  }
+  .receipt {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 0.86fr);
+  }
+}
+@media screen and (max-width: 760px) {
+  .success,
+  .receipt {
+    grid-template-columns: 100%;
+  }
+  .success .photo {
+    height: auto;
+    aspect-ratio: 2.28;
+  }
+  .success h1 {
+    font-size: clamp(1.55rem, 6.55vw, 2.2rem);
+  }
+  .success .kicker {
+    font-size: 0.68rem;
+  }
+  .success .ref {
+    font-size: 0.84rem;
+    margin-top: 10px;
+  }
+  .success .actions,
+  .next-ride {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .success .btn,
+  .next-ride .btn {
+    width: 100%;
+  }
+  .success-copy {
+    padding: 22px 20px 12px;
+  }
+  .ride h3 strong {
+    width: calc(100% - 30px);
+    border: 0;
+  }
+  .receipt-fare .total-line {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .receipt-fare .total-line dt {
+    flex: none;
+  }
+}
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  header,
+  footer,
+  .actions,
+  .skip,
+  .seal,
+  .success img,
+  .assistance,
+  .success .kicker {
+    display: none !important;
+  }
+  .wrap.confirmed {
+    width: 100%;
+    padding: 0;
+  }
+  .confirmed:before {
+    content: 'Highline Luxury Car Service';
+    font-weight: 700;
+  }
+  .confirmed * {
+    color: black !important;
+    background: white !important;
+    box-shadow: none;
+    animation: none !important;
+  }
+  .success,
+  .receipt,
+  .success-copy,
+  .receipt-fare,
+  .receipt-fare .total-line {
+    display: block;
+    margin: 0;
+    padding: 0;
+  }
+  .success h1 {
+    font-size: 20pt;
+  }
+  .receipt {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 22px;
+    margin-top: 18px;
+  }
+  .receipt h2 {
+    font-size: 14pt;
+  }
+  .receipt-fare {
+    padding-top: 10px;
+  }
+  .receipt-fare .total-line {
+    border-top: 1px solid var(--line);
+    display: flex;
+  }
+  .receipt .itinerary section,
+  .receipt-fare {
+    break-inside: avoid;
+  }
+  .receipt .itinerary section,
+  .receipt .itinerary .guest,
+  .receipt .ride + .ride,
+  .receipt-fare dl,
+  .receipt-fare .method,
+  .ride ol,
+  .success .ref,
+  .receipt p,
+  .guest address {
+    padding-block: 4px;
+    margin-block: 4px;
+  }
+  .receipt .ride li,
+  .receipt .ride h3,
+  .receipt p,
+  .guest address,
+  .receipt dl > div > *,
+  .receipt .method {
+    font-size: 10pt;
+  }
+  .ride li:not(:last-child) {
+    padding-bottom: 6px;
+  }
+}
