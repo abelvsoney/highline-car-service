@@ -37,6 +37,17 @@ Run `npm run build` before `npm run test:e2e`. Browser checks use reduced motion
 - **Fleet** links to an exterior and interior gallery for each class. On `/fleet/compare`, switch between interior and exterior photos for two or three classes, compare capacity and fares, then select a vehicle to carry it into the planner.
 - Airport and cruise service pages include pickup guides. Desktop and mobile navigation support separate links and expandable menus. Escape closes the active menu.
 
+## Passenger account
+
+Open **Sign in** using the account icon beside Book Now or the mobile menu. **Use sample account** opens a fictional passenger with upcoming, completed and cancelled rides. The same sample credentials appear on the sign-in page. Guest checkout stays available.
+
+1. Open the next ride to inspect the vehicle, itinerary and itemized fare. Try rescheduling, confirming or backing out of a cancellation, and booking again with fresh dates.
+2. Edit **Saved places**, then type a label like Home in a pickup or destination field. Edit **Profile** and choose **Use my details** at Passenger to copy your preferences.
+3. Complete the checkout and open **My bookings** from the confirmation. The new trip appears with the same reference. Sign out to clear the account and trip draft.
+4. Try **Create account** with fictional data to start with an empty account. **Forgot password?** opens a reset preview. There is no authentication server, password storage or email delivery. A temporary account cannot be reopened after signing out or refreshing.
+
+The only optional browser storage is a single flag, `highline.sample=yes`. Remember me reopens a fresh fictional account. It cannot restore edits, new trips or credentials.
+
 ## Try the booking
 
 1. On Home, choose Seattle-Tacoma International Airport and Bellevue. Use a future Pacific date, four passengers and **Round trip**. Enter a later return time. Continue to check the airport direction, add a fictional flight number and set three bags.
@@ -73,6 +84,7 @@ In the SUV example, each leg is $135 plus three miles at $4.50. Extras add $60 t
 | `src/components/` | Shared fields, fleet tabs, responsive images, service lists, metadata and FAQs |
 | `src/data/content.ts` | Edit vehicle models, capacity, services and sample business content here |
 | `src/data/locations.ts` | Local suggestions, aliases and route pairs keyed by place IDs. Each tuple contains miles and minutes. Unlisted pairs use a labeled 15-mile, 30-minute demo fallback |
+| `src/account/` and `src/pages/Account.tsx` | Passenger screens, fictional sample data, session state and saved rides |
 | `src/booking/Booking.tsx` and `model.ts` | React Context, in-memory controlled draft, dependent field cleanup and vehicle eligibility |
 | `src/booking/pricing.ts` | Change rates in USD cents, limits and extra charges here. Keep explanatory copy and expected test values in sync |
 | `src/booking/validation.ts` | Required fields, route comparisons, wall-clock checks, duration, stops, gratuity and passenger validation |
@@ -99,9 +111,9 @@ All images and fonts are local. See [asset credits](ASSET_CREDITS.md) for source
 - The planner accepts free text and offers local suggestions. Search with a place name or alias, use arrows and Enter to select, or Escape to keep text. No geocoding, map or traffic service is involved.
 - Dates use America/Los_Angeles. Each wall time is checked against both contemporary Pacific offsets. Spring gaps and repeated autumn hours require a different time. Return pickup must follow outbound pickup. The example does not check a real vehicle schedule or turnaround time.
 - Each step has a route under `/reservation`. Back and Forward use browser history. Guards check the furthest reached step and its prerequisites. A fresh deep link to payment or confirmation restarts at Journey. Edit returns to review or the first step needing attention. Changing the trip type clears inapplicable values.
-- The draft persists across client-side navigation. Selecting a fare or starting a route from the map creates a fresh itinerary. Rates also lets a rider resume a scheduled draft without applying a new quote. Refresh and explicit reset clear it. Completion replaces it with an in-memory receipt for the confirmation view. No URLs contain passenger data. The app makes no form requests, logs no passenger data and writes no local storage. A browser can offer autofill or retain a user-initiated printout. Use fictional details only.
+- The draft persists across client-side navigation. Selecting a fare or starting a route from the map creates a fresh itinerary. Rates also lets a rider resume a scheduled draft without applying a new quote. Refresh and explicit reset clear it. Completion replaces it with an in-memory receipt for the confirmation view. No URLs contain passenger data. The app makes no form requests and keeps passenger data in React state only. A browser can offer autofill or retain a user-initiated printout. Use fictional details only.
 - The call links use a fictional Seattle number, (206) 555-0123. Replace `reservationsPhone` in `src/data/content.ts` with an approved US number before release. The journey reference is generated locally and cannot retrieve a booking.
-- No backend, live pricing, availability, coverage check, authentication, tracking, actual reservation, payment integration, email or inquiry delivery is included. The fixed card has no editable fields. The demonstration always succeeds for valid input. Service descriptions, vehicle specifications, imagery, policies and fares need operator approval before commercial use.
+- No backend, live pricing, availability, coverage check, real authentication, tracking, actual reservation, payment integration, email or inquiry delivery is included. The fixed card has no editable fields. The demonstration always succeeds for valid input. Service descriptions, vehicle specifications, imagery, policies and fares need operator approval before commercial use.
 
 ## Static hosting
 

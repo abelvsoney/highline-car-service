@@ -14,6 +14,10 @@ function pagesEntries(): Plugin {
       if (!dir) throw new Error('Missing Pages output directory')
       const routes = [
         'about',
+        'account',
+        ...['sign-in', 'create', 'forgot', 'bookings', 'booking', 'places', 'profile'].map(
+          (page) => 'account/' + page,
+        ),
         'contact',
         'rates',
         'service-areas',

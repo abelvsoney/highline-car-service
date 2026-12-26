@@ -1,0 +1,550 @@
+.account-link,
+.account-link span,
+.show-password {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex: none;
+}
+.account-link:hover,
+.show-password:hover {
+  background: var(--warm);
+}
+.account-link span {
+  width: 34px;
+  height: 34px;
+  background: var(--navy);
+  color: var(--gold);
+  font-weight: 650;
+}
+@media (min-width: 1051px) {
+  .bar,
+  .bar nav {
+    gap: clamp(8px, 6vw - 64px, 18px);
+  }
+  .bar .account-link {
+    margin-inline: -5px;
+  }
+}
+@media (max-width: 1050px) {
+  .account-link {
+    display: none;
+  }
+}
+.access {
+  display: grid;
+  grid-template-columns: 48% 52%;
+  min-height: clamp(660px, 100svh - var(--bar), 880px);
+  max-width: 1800px;
+  margin: auto;
+}
+.access-scene {
+  position: relative;
+  display: flex;
+  align-items: end;
+  isolation: isolate;
+  padding: clamp(32px, 5vw, 92px);
+  overflow: hidden;
+}
+.access-scene .photo,
+.access-scene:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  border-radius: 0;
+}
+.access-scene:after {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(
+    0deg,
+    rgba(0, 15, 59, 0.92),
+    rgba(0, 15, 59, 0.42) 36%,
+    transparent 75%
+  );
+}
+.access-scene p + p {
+  margin: 0;
+  font: 400 clamp(2.4rem, 4vw, 4.5rem)/1.15 var(--serif);
+}
+.access-panel {
+  width: min(430px, 80%);
+  margin: auto;
+  padding-block: clamp(40px, 4vw, 72px);
+  overflow-wrap: anywhere;
+}
+.access-panel h1,
+.member h1 {
+  font-size: clamp(2.2rem, 3.45vw, 3.25rem);
+}
+.account-form {
+  display: grid;
+  gap: 18px;
+  max-width: 620px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.access-panel form > .btn {
+  width: 100%;
+}
+.access-panel form {
+  margin-top: 28px;
+}
+.field-password input:not([type='radio']) {
+  padding-right: 54px;
+}
+.show-password {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+}
+.access-options,
+.access-links,
+.sample-login {
+  font-size: 0.86rem;
+}
+.access-options,
+.access-options label,
+.access-links a,
+.sample-login button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.access-options {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  min-height: 32px;
+}
+.access-options label {
+  position: relative;
+  cursor: pointer;
+  min-height: 32px;
+}
+.access-options input[type='checkbox'] {
+  appearance: none;
+  cursor: pointer;
+  width: 19px;
+  height: 19px;
+  border-radius: 3px;
+  padding: 0;
+  margin: 0;
+}
+.access-options svg {
+  position: absolute;
+  left: 2px;
+  width: 15px;
+  color: white;
+  pointer-events: none;
+  visibility: hidden;
+}
+.access-options input:checked {
+  background: var(--navy);
+}
+.access-options input:checked + svg {
+  visibility: visible;
+}
+.access-panel a {
+  font-weight: 650;
+}
+.access-panel a:hover,
+.sample-login button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.access-links,
+.sample-login {
+  text-align: center;
+}
+.sample-login {
+  background: var(--warm);
+  border-radius: var(--radius);
+  padding: 8px 10px 14px;
+}
+.sample-login button {
+  justify-content: center;
+  font-weight: 650;
+  min-height: 38px;
+  width: 100%;
+}
+.access-links {
+  margin-top: 24px;
+}
+.access-links a {
+  display: inline-flex;
+}
+.access-links a:last-child {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+  min-height: 36px;
+}
+.access-links svg {
+  width: 16px;
+}
+.strength > div {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+.strength span {
+  height: 3px;
+  background: var(--line);
+  flex: 1;
+}
+.strength .filled {
+  background: var(--deep);
+}
+.member {
+  padding-block: clamp(34px, 4vw, 64px) var(--space);
+  overflow-wrap: anywhere;
+  min-height: 80svh;
+}
+.member-top,
+.place-lead,
+.manage-ride,
+.ride-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.member-top .text-link {
+  flex: none;
+}
+.member-tabs {
+  display: flex;
+  gap: clamp(18px, 3.3vw, 56px);
+  border-bottom: 1px solid var(--line);
+  margin-top: 24px;
+}
+.member-tabs a {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 14px 0;
+  font-size: 0.93rem;
+  font-weight: 550;
+  color: var(--muted);
+}
+.member-tabs .selected,
+.member-tabs a:hover {
+  color: var(--navy);
+}
+.member-tabs .selected {
+  font-weight: 700;
+}
+.member-tabs a:after {
+  position: absolute;
+  content: '';
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--deep);
+  scale: 0 1;
+  transition: scale var(--motion);
+}
+.member-tabs a:is(.selected, :hover):after {
+  scale: 1;
+}
+.member-body {
+  margin-top: clamp(24px, 3vw, 42px);
+}
+.session-note {
+  margin-top: 30px;
+}
+.ride-card {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  align-items: stretch;
+  border-bottom: 1px solid var(--line);
+  padding-block: 28px;
+  gap: 4%;
+}
+.ride-card.featured {
+  background: var(--warm);
+  grid-template-columns: 46% 1fr;
+  gap: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.ride-card > .photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  min-height: 220px;
+}
+.featured > .photo {
+  border-radius: 0;
+}
+.ride-card > div {
+  align-self: center;
+  min-width: 0;
+}
+.featured > div {
+  padding: clamp(28px, 3.15vw, 54px);
+}
+.ride-card h2 {
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+}
+.ride-card .kicker {
+  margin-bottom: 10px;
+}
+.ride-route,
+.ride-meta {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+  font-size: 0.94rem;
+  font-weight: 550;
+}
+.ride-route {
+  flex-direction: column;
+}
+.ride-meta {
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--body);
+}
+.ride-route span,
+.ride-meta span {
+  display: flex;
+  align-items: start;
+  gap: 12px;
+}
+.ride-route svg,
+.ride-meta svg {
+  margin-top: 2px;
+  width: 18px;
+  color: #936410;
+}
+.ride-bottom {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.ride-bottom strong {
+  font: 500 1.625rem var(--serif);
+}
+.shortcuts {
+  margin-top: 16px;
+  justify-content: space-between;
+}
+.ride-filter {
+  display: inline-flex;
+  background: var(--warm);
+  padding: 4px;
+  max-width: 100%;
+  border-radius: var(--radius);
+}
+.ride-filter button {
+  min-height: 44px;
+  padding-inline: 18px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 3px;
+}
+.ride-filter button[aria-pressed='true'] {
+  background: var(--navy);
+  color: white;
+}
+.ride-filter button:hover {
+  box-shadow: inset 0 0 0 1px var(--deep);
+}
+.empty-rides,
+.cancel-ride {
+  padding: clamp(24px, 4vw, 54px);
+  background: var(--warm);
+  margin-top: 24px;
+}
+.empty-rides .btn,
+.cancel-ride .actions {
+  margin-top: 24px;
+}
+.manage-ride,
+.place-lead {
+  flex-wrap: wrap;
+}
+.member .danger {
+  color: var(--error);
+}
+.member .receipt {
+  padding: 0;
+  align-items: start;
+}
+.reschedule {
+  margin-top: 30px;
+}
+.reschedule legend {
+  font: 400 1.6rem var(--serif);
+  padding-bottom: 16px;
+}
+.reschedule fieldset {
+  min-width: 0;
+}
+.member-places {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 32px;
+}
+.member-places > div {
+  background: var(--warm);
+  padding: clamp(24px, 2.4vw, 36px);
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+}
+.member-places > div > svg {
+  color: #92650f;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 28px;
+}
+.member-places h2 {
+  font-size: 1.75rem;
+}
+.member-places p {
+  margin: 8px 0 22px;
+}
+.member-places button {
+  margin-top: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .access-panel,
+  .member-body,
+  .ride-list,
+  .member .account-form,
+  .cancel-ride {
+    animation: stage-in 0.42s ease both;
+  }
+  .access-scene .photo {
+    animation: account-photo 1.05s ease-out both;
+  }
+  @keyframes account-photo {
+    from {
+      transform: scale(1.045);
+      opacity: 0.65;
+    }
+  }
+}
+@media (max-width: 960px) {
+  .access {
+    grid-template-columns: 41% 59%;
+  }
+  .ride-card.featured {
+    grid-template-columns: 40% 1fr;
+  }
+  .member-places {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .access {
+    display: block;
+    min-height: 0;
+  }
+  .access-scene {
+    display: none;
+  }
+  .access-panel {
+    width: min(450px, 100% - var(--gutter) * 2);
+  }
+  .member-top {
+    align-items: start;
+    position: relative;
+  }
+  .member-top button.text-link {
+    position: absolute;
+    right: 0;
+    top: -14px;
+    gap: 6px;
+    font-size: 0.8rem;
+  }
+  .member-top .kicker {
+    margin-bottom: 26px;
+    font-size: 0.7rem;
+  }
+  .member-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1.33fr 1.4fr 0.88fr;
+    gap: 0;
+  }
+  .member-tabs a {
+    flex-direction: column;
+    font-size: clamp(0.65rem, 2.95vw, 0.8rem);
+    gap: 6px;
+    text-align: center;
+    padding-block: 10px;
+  }
+  .ride-card,
+  .ride-card.featured,
+  .member-places {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .member-places {
+    gap: 16px;
+  }
+  .ride-card > .photo {
+    height: clamp(160px, 52vw, 300px);
+    min-height: 0;
+  }
+  .ride-card > div {
+    padding: 22px 0 0;
+  }
+  .featured > div {
+    padding: 22px;
+  }
+  .ride-meta,
+  .ride-route {
+    margin-top: 14px;
+  }
+  .ride-bottom .btn {
+    padding: 12px 16px;
+  }
+  .ride-bottom strong {
+    font-size: 1.38rem;
+  }
+  .ride-filter {
+    display: flex;
+  }
+  .ride-filter button {
+    flex: 1;
+    padding: 4px;
+    font-size: clamp(0.71rem, 3.3vw, 0.86rem);
+  }
+  .shortcuts,
+  .manage-ride .actions {
+    gap: 6px 16px;
+  }
+  .member .actions .text-link {
+    font-size: 0.86rem;
+  }
+}
+@media (max-width: 400px) {
+  .ride-bottom {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .ride-bottom .btn {
+    font-size: 0.82rem;
+    gap: 5px;
+    padding: 10px;
+  }
+  .access-options {
+    font-size: 0.8rem;
+  }
+  .member-top .kicker:before {
+    width: 16px;
+    margin-right: 8px;
+  }
+}

@@ -7,6 +7,7 @@ import {
   Printer,
   Users,
 } from 'lucide-react'
+import { useAccount } from '../account/Account'
 import { Link } from 'react-router-dom'
 import { CallHighline, Photo } from '../components/Shared'
 import { fleet } from '../data/content'
@@ -45,7 +46,7 @@ function Ride({ leg, stops = [], label }: { leg: Leg; stops?: string[]; label?: 
   )
 }
 
-function JourneyPlan({ trip }: { trip: Trip }) {
+export function JourneyPlan({ trip }: { trip: Trip }) {
   const round = trip.mode === 'round-trip'
   const phone = trip.phone.trim()
   return (
@@ -123,6 +124,7 @@ function JourneyPlan({ trip }: { trip: Trip }) {
 }
 
 export function Confirmation({ receipt, restart }: { receipt: Receipt; restart: () => void }) {
+  const { account } = useAccount()
   const { trip, reference } = receipt
   const vehicle = fleet.find((v) => v.id === trip.vehicle)!
   const estimate = fare(trip)!
@@ -180,6 +182,11 @@ export function Confirmation({ receipt, restart }: { receipt: Receipt; restart: 
         <button className="btn" onClick={restart}>
           Book Another Ride <ArrowRight />
         </button>
+        {account && (
+          <Link to="/account/bookings" className="text-link">
+            My bookings
+          </Link>
+        )}
         <Link to="/" className="text-link">
           Return to Homepage
         </Link>

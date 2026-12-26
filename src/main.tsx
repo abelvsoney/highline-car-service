@@ -1,7 +1,9 @@
 ﻿import { StrictMode, useEffect, useLayoutEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
-import { Menu, X } from 'lucide-react'
+import { AccountProvider, useAccount } from './account/Account'
+import { AccountPage } from './pages/Account'
+import { Menu, UserRound, X } from 'lucide-react'
 import { BookingProvider } from './booking/Booking'
 import { Home } from './pages/Home'
 import { About, Services, ServiceDetail, Vehicles, Missing } from './pages/Explore'
@@ -18,6 +20,7 @@ import './styles/comparison.css'
 import './styles/planner.css'
 import './styles/summary.css'
 import './styles/confirmation.css'
+import './styles/account.css'
 import './styles/motion.css'
 import { BrandMark, CallHighline } from './components/Shared'
 import { Links, Footer } from './components/Navigation'
@@ -26,6 +29,9 @@ import { Rates } from './pages/Rates'
 import { VehicleDetail, ComparisonPage } from './pages/VehicleDetail'
 
 function Header() {
+  const { account } = useAccount()
+  const accountPath = account ? '/account' : '/account/sign-in'
+  const accountLabel = account ? 'My account' : 'Sign in'
   const menu = useRef<HTMLDialogElement>(null)
   const location = useLocation()
   const previousKey = useRef(location.key)
@@ -55,6 +61,18 @@ function Header() {
           <Links />
         </nav>
         <CallHighline />
+        <Link
+          to={accountPath}
+          className="account-link"
+          title={accountLabel}
+          aria-label={accountLabel}
+        >
+          {account ? (
+            <span>{account.profile.first.trim().slice(0, 1).toUpperCase()}</span>
+          ) : (
+            <UserRound />
+          )}
+        </Link>
         <Link className="btn" to="/reservation">
           Book Now
         </Link>
@@ -81,6 +99,7 @@ function Header() {
           <nav aria-label="Mobile">
             <NavLink to="/">Home</NavLink>
             <Links mobile />
+            <Link to={accountPath}>{accountLabel}</Link>
             <CallHighline />
             <Link className="btn" to="/reservation">
               Book Now
@@ -95,29 +114,32 @@ function Header() {
 function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <BookingProvider>
-        <a className="skip" href="#main">
-          Skip to content
-        </a>
-        <Header />
-        <main id="main" tabIndex={-1}>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/services" element={<Services />} />
-            <Route path="/services/:slug" element={<ServiceDetail />} />
-            <Route path="/fleet" element={<Vehicles />} />
-            <Route path="/fleet/compare" element={<ComparisonPage />} />
-            <Route path="/fleet/:id" element={<VehicleDetail />} />
-            <Route path="/service-areas" element={<Areas />} />
-            <Route path="/rates" element={<Rates />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/reservation/:stage?" element={<Reservation />} />
-            <Route path="*" element={<Missing />} />
-          </Routes>
-        </main>
-        <Footer />
-      </BookingProvider>
+      <AccountProvider>
+        <BookingProvider>
+          <a className="skip" href="#main">
+            Skip to content
+          </a>
+          <Header />
+          <main id="main" tabIndex={-1}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/services" element={<Services />} />
+              <Route path="/services/:slug" element={<ServiceDetail />} />
+              <Route path="/fleet" element={<Vehicles />} />
+              <Route path="/fleet/compare" element={<ComparisonPage />} />
+              <Route path="/fleet/:id" element={<VehicleDetail />} />
+              <Route path="/service-areas" element={<Areas />} />
+              <Route path="/rates" element={<Rates />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/reservation/:stage?" element={<Reservation />} />
+              <Route path="/account/:section?" element={<AccountPage />} />
+              <Route path="*" element={<Missing />} />
+            </Routes>
+          </main>
+          <Footer />
+        </BookingProvider>
+      </AccountProvider>
     </BrowserRouter>
   )
 }

@@ -1,4 +1,5 @@
-﻿import { startTransition, useLayoutEffect, useState } from 'react'
+﻿import { useAccount } from '../account/Account'
+import { startTransition, useLayoutEffect, useState } from 'react'
 import { ArrowLeft, Check } from 'lucide-react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useBooking } from '../booking/Booking'
@@ -30,6 +31,7 @@ export function Reservation() {
   const { stage = '' } = useParams()
   const step = stages.indexOf(stage)
   const navigate = useNavigate()
+  const { account, update } = useAccount()
   const { trip, reset } = useBooking()
   const [reached, unlock] = useState(0)
   const [revision, revise] = useState(0)
@@ -80,6 +82,7 @@ export function Reservation() {
   function complete(result: Receipt) {
     // Commit the receipt and the new route together so the guard never sees an empty payment.
     startTransition(() => {
+      if (account) update({ rides: [result, ...account.rides] })
       setReceipt(result)
       reset()
       unlock(0)

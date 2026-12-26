@@ -1,5 +1,6 @@
 ﻿import { useRef, useState } from 'react'
 import { Building2, Hotel, Landmark, MapPin, Navigation, Plane, Ship, X } from 'lucide-react'
+import { useAccount } from '../account/Account'
 import { suggestions } from '../data/locations'
 import type { Errors } from './validation'
 
@@ -25,7 +26,21 @@ export function LocationInput({ name, value, set, errors, clearError, commit }: 
   const [open, show] = useState(false)
   const [active, highlight] = useState(-1)
   const list = name + '-places'
-  const results = suggestions(value)
+  const { account } = useAccount()
+  const saved = (account?.places ?? [])
+    .filter(({ label, address }) =>
+      (label + ' ' + address).toLowerCase().includes(value.trim().toLowerCase()),
+    )
+    .map(({ label, address }) => ({
+      id: 'saved-' + label,
+      category: 'Address' as const,
+      name: address,
+      label,
+    }))
+  const results = [
+    ...saved,
+    ...suggestions(value).filter((place) => !saved.some((p) => p.name === place.name)),
+  ]
   const pickup = name.endsWith('pickup')
   const label = pickup ? 'Pickup location' : 'Destination'
   const Icon = pickup ? MapPin : Navigation
@@ -122,7 +137,7 @@ export function LocationInput({ name, value, set, errors, clearError, commit }: 
                     <Symbol aria-hidden />
                     <span>
                       {place.name}
-                      <small>{place.category}</small>
+                      <small>{'label' in place ? String(place.label) : place.category}</small>
                     </span>
                   </li>
                 )

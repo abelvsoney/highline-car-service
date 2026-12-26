@@ -8,6 +8,7 @@ export type Errors = Partial<
   Record<
     | keyof Trip
     | 'name'
+    | 'password'
     | 'message'
     | 'inquiry'
     | 'direction'
@@ -28,7 +29,7 @@ const pacific = new Intl.DateTimeFormat('en-CA', {
   hourCycle: 'h23',
 })
 
-function wallTime(date: number) {
+export function wallTime(date: number) {
   const parts = Object.fromEntries(pacific.formatToParts(date).map((p) => [p.type, p.value]))
   return parts.year + '-' + parts.month + '-' + parts.day + 'T' + parts.hour + ':' + parts.minute
 }

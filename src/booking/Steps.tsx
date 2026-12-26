@@ -3,6 +3,7 @@ import { Field, useErrors } from '../components/Fields'
 import { Photo } from '../components/Shared'
 import { Capacity } from '../components/Fleet'
 import { fleet } from '../data/content'
+import { useAccount } from '../account/Account'
 import { Link } from 'react-router-dom'
 import { luggageText, capacityIssue } from './model'
 import { useBooking } from './Booking'
@@ -89,6 +90,7 @@ export function PickVehicle({ next, edit, editing }: Next & { edit: () => void }
 }
 
 export function Traveller({ next }: Next) {
+  const { account } = useAccount()
   const { trip, change } = useBooking()
   const { errors, check, onInput, clear } = useErrors()
   function bind(name: 'first' | 'last' | 'email' | 'phone' | 'code' | 'company' | 'notes') {
@@ -116,18 +118,20 @@ export function Traveller({ next }: Next) {
           type="button"
           className="text-link"
           onClick={() => {
-            change({
-              first: 'Alex',
-              last: 'Morgan',
-              email: 'alex@example.com',
-              code: '+1',
-              phone: '206-555-0142',
-              company: '',
-            })
+            change(
+              account?.profile ?? {
+                first: 'Alex',
+                last: 'Morgan',
+                email: 'alex@example.com',
+                code: '+1',
+                phone: '206-555-0142',
+                company: '',
+              },
+            )
             clear()
           }}
         >
-          Use sample details <ArrowRight />
+          {account ? 'Use my details' : 'Use sample details'} <ArrowRight />
         </button>
       </div>
       <div className="pair">
